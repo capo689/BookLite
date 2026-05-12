@@ -1,0 +1,34 @@
+{
+  "name": "booklite",
+  "version": "1.0.0",
+  "description": "Booklite. Autonomous book marketing server. Single-book, single-author Lite release of the Agentic689 internal system.",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "license": "MIT",
+  "author": "Agency689 / Agentic689",
+  "keywords": [
+    "book-marketing",
+    "claude",
+    "anthropic",
+    "ai-agents",
+    "reddit-api",
+    "twitter-api",
+    "facebook-api",
+    "instagram-api",
+    "kdp",
+    "self-publishing"
+  ],
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

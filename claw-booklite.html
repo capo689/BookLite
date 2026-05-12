@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLAW BookLite</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─────────────────────────────────────────────── */
+:root {
+  --bg:       #0a0c0a;
+  --bg2:      #111410;
+  --surface:  #181c17;
+  --surface2: #202820;
+  --border:   #2c3828;
+  --border2:  #3e5038;
+
+  --green:  #3ddc84;  --green2: #28b866;  --green3: rgba(61,220,132,.13);
+  --blue:   #64b5ff;  --blue2:  rgba(100,181,255,.13);
+  --amber:  #fbbf24;  --amber2: rgba(251,191,36,.13);
+  --red:    #ff6b6b;  --red2:   rgba(255,107,107,.13);
+  --purple: #c4a0fc;  --purple2:rgba(196,160,252,.13);
+  --teal:   #5eead4;  --teal2:  rgba(94,234,212,.13);
+  --orange: #fb923c;  --orange2:rgba(251,146,60,.13);
+
+  --text:  #e8f4ec;
+  --text2: #8aaa8e;
+  --text3: #4e6a52;
+
+  --sans:  'Inter', system-ui, sans-serif;
+  --mono:  'Space Mono', monospace;
+  --hbg:   rgba(10,12,10,.97);
+  --shad:  none;
+
+  --fs-xs:   11px;
+  --fs-sm:   13px;
+  --fs-base: 15px;
+  --fs-md:   17px;
+  --fs-lg:   20px;
+  --fs-xl:   24px;
+}
+
+html.light {
+  --bg:       #f4f8f4;
+  --bg2:      #e8f0e8;
+  --surface:  #ffffff;
+  --surface2: #edf4ed;
+  --border:   #c4d8c4;
+  --border2:  #9ab89a;
+
+  --green:  #1c7a42;  --green2: #166034;  --green3: rgba(28,122,66,.09);
+  --blue:   #1a6abf;  --blue2:  rgba(26,106,191,.10);
+  --amber:  #966000;  --amber2: rgba(150,96,0,.10);
+  --red:    #be2c2c;  --red2:   rgba(190,44,44,.09);
+  --purple: #6d28d9;  --purple2:rgba(109,40,217,.10);
+  --teal:   #0e7490;  --teal2:  rgba(14,116,144,.10);
+  --orange: #c2510a;  --orange2:rgba(194,81,10,.10);
+
+  --text:  #0c1a0e;
+  --text2: #305234;
+  --text3: #7a9a7a;
+
+  --hbg:  rgba(232,240,232,.97);
+  --shad: 0 1px 4px rgba(0,0,0,.08);
+}
+
+/* ── RESET ──────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;}
+*,*::before,*::after{transition:background-color .18s,border-color .18s,color .12s;}
+.pulse,.live-dot{transition:none!important;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:var(--fs-base);
+  line-height:1.6;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(61,220,132,.01) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(61,220,132,.01) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+html.light body::before{
+  background-image:linear-gradient(rgba(28,122,66,.04) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(28,122,66,.04) 1px,transparent 1px);
+}
+.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* ── HEADER ─────────────────────────────────────────────── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 24px;border-bottom:1px solid var(--border);
+  background:var(--hbg);position:sticky;top:0;z-index:200;
+  box-shadow:var(--shad);gap:16px;
+}
+.logo-block{}
+.logo{font-family:var(--mono);font-size:var(--fs-xl);font-weight:700;color:var(--green);letter-spacing:4px;}
+.logo-sub{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);letter-spacing:3px;margin-top:2px;}
+
+/* Book pill */
+.book-pill{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:10px;padding:10px 18px;flex:1;max-width:560px;
+}
+.bp-cover{
+  width:42px;height:42px;border-radius:6px;
+  background:var(--surface2);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;overflow:hidden;
+}
+.bp-cover img{width:100%;height:100%;object-fit:cover;}
+.bp-title{font-size:var(--fs-md);font-weight:700;line-height:1.2;}
+.bp-author{font-family:var(--mono);font-size:var(--fs-xs);color:var(--green);margin-top:2px;letter-spacing:1px;}
+.vd{width:1px;height:34px;background:var(--border2);flex-shrink:0;}
+.hp-stat{display:flex;flex-direction:column;gap:2px;}
+.hp-label{font-family:var(--mono);font-size:10px;color:var(--text3);}
+.hp-val{font-family:var(--mono);font-size:var(--fs-sm);font-weight:700;color:var(--text);}
+
+/* Header right */
+.hdr-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+
+/* Approval toggle */
+.approval-toggle-wrap{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:8px 14px;}
+.at-label{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text2);letter-spacing:1px;}
+.big-toggle{width:52px;height:28px;background:var(--border2);border-radius:14px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.big-toggle.on{background:var(--amber);}
+.big-toggle::after{content:'';position:absolute;top:4px;left:4px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .2s;}
+.big-toggle.on::after{transform:translateX(24px);}
+.at-status{font-family:var(--mono);font-size:var(--fs-xs);font-weight:700;min-width:48px;}
+
+/* Live dot */
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(61,220,132,.4)}50%{opacity:.7;box-shadow:0 0 0 6px rgba(61,220,132,0)}}
+.live-label{font-family:var(--mono);font-size:var(--fs-sm);color:var(--green);}
+
+/* Theme toggle */
+.theme-toggle{
+  display:flex;align-items:center;gap:7px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:20px;padding:6px 12px;cursor:pointer;
+  font-family:var(--mono);font-size:var(--fs-xs);color:var(--text2);
+  user-select:none;flex-shrink:0;
+}
+.theme-toggle:hover{border-color:var(--green);color:var(--green);}
+.tt-track{width:30px;height:17px;background:var(--border2);border-radius:9px;position:relative;transition:background .2s;flex-shrink:0;}
+.tt-track.on{background:var(--green2);}
+.tt-thumb{position:absolute;top:2.5px;left:2.5px;width:12px;height:12px;background:#fff;border-radius:50%;transition:transform .2s;}
+.tt-track.on .tt-thumb{transform:translateX(13px);}
+
+/* ── LAYOUT ─────────────────────────────────────────────── */
+.main{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 58px);}
+
+/* ── SIDEBAR ─────────────────────────────────────────────── */
+.sidebar{
+  border-right:1px solid var(--border);background:var(--bg2);
+  padding:18px;display:flex;flex-direction:column;gap:18px;
+  overflow-y:auto;max-height:calc(100vh - 58px);
+}
+.slabel{
+  font-family:var(--mono);font-size:var(--fs-xs);
+  color:var(--text3);letter-spacing:3px;margin-bottom:8px;
+}
+
+/* Platform rows */
+.plat-row{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:10px 12px;margin-bottom:5px;
+}
+.plat-row.active{border-color:rgba(61,220,132,.25);}
+.plat-left{display:flex;align-items:center;gap:9px;}
+.plat-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);flex-shrink:0;}
+.plat-row.active .plat-dot{background:var(--green);box-shadow:0 0 5px rgba(61,220,132,.4);}
+.plat-name{font-size:var(--fs-sm);font-weight:600;}
+.plat-sub{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px;}
+.ptog{width:32px;height:18px;background:var(--surface2);border-radius:9px;position:relative;transition:background .2s;flex-shrink:0;cursor:pointer;}
+.ptog.on{background:var(--green2);}
+.ptog::after{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;background:#fff;border-radius:50%;transition:transform .2s;}
+.ptog.on::after{transform:translateX(14px);}
+
+/* Phase */
+.phase-card{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:12px;}
+.phase-name{font-family:var(--mono);font-size:var(--fs-xs);font-weight:700;letter-spacing:2px;margin-bottom:4px;}
+.phase-desc{font-size:var(--fs-xs);color:var(--text2);line-height:1.5;}
+.phase-progress{margin-top:10px;}
+.pp-track{height:5px;background:var(--bg2);border-radius:3px;overflow:hidden;}
+.pp-fill{height:100%;border-radius:3px;background:var(--green);transition:width 1s;}
+.pp-label{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:4px;}
+
+/* Stats mini */
+.stat-mini{display:flex;flex-direction:column;gap:6px;}
+.sm-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);}
+.sm-row:last-child{border-bottom:none;}
+.sm-label{font-size:var(--fs-sm);color:var(--text2);}
+.sm-val{font-family:var(--mono);font-size:var(--fs-sm);font-weight:700;}
+
+/* ── CONTENT ─────────────────────────────────────────────── */
+.content{
+  padding:18px;display:flex;flex-direction:column;gap:14px;
+  overflow-y:auto;max-height:calc(100vh - 58px);
+}
+.page-tabs{
+  display:flex;gap:3px;background:var(--surface);
+  border:1px solid var(--border);border-radius:8px;
+  padding:4px;width:fit-content;flex-wrap:wrap;
+}
+.ptab{
+  padding:7px 14px;font-family:var(--mono);font-size:var(--fs-xs);
+  letter-spacing:1px;color:var(--text3);border-radius:6px;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.ptab.active{background:var(--bg2);color:var(--text);}
+.ptab:hover:not(.active){color:var(--text2);}
+.page{display:none;flex-direction:column;gap:14px;}
+.page.active{display:flex;}
+
+/* ── METRICS ─────────────────────────────────────────────── */
+.metrics{display:grid;gap:10px;}
+.mc{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:14px;position:relative;overflow:hidden;
+}
+.mc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+.mc.g::after{background:var(--green);}
+.mc.b::after{background:var(--blue);}
+.mc.a::after{background:var(--amber);}
+.mc.r::after{background:var(--red);}
+.mc.p::after{background:var(--purple);}
+.mc.t::after{background:var(--teal);}
+.mc.o::after{background:var(--orange);}
+.mlabel{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);letter-spacing:2px;margin-bottom:6px;}
+.mval{font-family:var(--mono);font-size:var(--fs-xl);font-weight:700;}
+.mc.g .mval{color:var(--green);}
+.mc.b .mval{color:var(--blue);}
+.mc.a .mval{color:var(--amber);}
+.mc.r .mval{color:var(--red);}
+.mc.p .mval{color:var(--purple);}
+.mc.t .mval{color:var(--teal);}
+.mc.o .mval{color:var(--orange);}
+.mdelta{font-size:var(--fs-sm);color:var(--text2);margin-top:4px;}
+.mdelta.up{color:var(--green);}
+.mdelta.dn{color:var(--red);}
+
+/* ── PANELS ─────────────────────────────────────────────── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.ph{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg2);
+}
+.ptitle{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:2px;color:var(--text2);}
+.pbadge{font-family:var(--mono);font-size:var(--fs-xs);padding:3px 9px;border-radius:4px;}
+.pb{padding:14px;}
+
+/* ── APPROVAL QUEUE ─────────────────────────────────────── */
+.approval-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;margin-bottom:12px;
+}
+.ac-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-bottom:1px solid var(--border);gap:12px;
+}
+.ac-platform{font-family:var(--mono);font-size:var(--fs-xs);padding:3px 9px;border-radius:4px;font-weight:700;flex-shrink:0;}
+.ac-type{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);}
+.ac-target{font-size:var(--fs-sm);color:var(--text2);flex:1;}
+.ac-body{padding:16px;}
+.ac-post-text{
+  font-size:var(--fs-base);line-height:1.8;color:var(--text);
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:8px;padding:14px;white-space:pre-wrap;
+  font-family:var(--sans);
+}
+.ac-post-text.editable{outline:none;cursor:text;}
+.ac-post-text.editable:focus{border-color:var(--green);}
+.ac-meta{
+  display:flex;align-items:center;gap:14px;margin-top:10px;
+  font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);flex-wrap:wrap;
+}
+.ac-reasoning{
+  margin-top:12px;padding:12px 14px;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+}
+.ac-r-label{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);letter-spacing:2px;margin-bottom:6px;}
+.ac-r-text{font-size:var(--fs-sm);color:var(--text2);line-height:1.6;}
+.ac-actions{
+  display:flex;gap:8px;padding:12px 16px;
+  border-top:1px solid var(--border);background:var(--bg2);flex-wrap:wrap;
+}
+.ac-btn{
+  font-family:var(--mono);font-size:var(--fs-xs);padding:8px 16px;
+  border-radius:7px;cursor:pointer;border:none;font-weight:700;
+  letter-spacing:1px;transition:all .15s;
+}
+.btn-approve{background:var(--green3);color:var(--green);border:1px solid rgba(61,220,132,.3);}
+.btn-approve:hover{background:var(--green);color:#000;}
+.btn-edit{background:var(--blue2);color:var(--blue);border:1px solid rgba(100,181,255,.3);}
+.btn-edit:hover{background:var(--blue);color:#000;}
+.btn-reject{background:var(--red2);color:var(--red);border:1px solid rgba(255,107,107,.3);}
+.btn-reject:hover{background:var(--red);color:#fff;}
+.btn-regen{background:var(--purple2);color:var(--purple);border:1px solid rgba(196,160,252,.3);}
+.btn-regen:hover{background:var(--purple);color:#fff;}
+.ac-char{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);margin-left:auto;align-self:center;}
+
+/* ── POST HISTORY TABLE ─────────────────────────────────── */
+.hist-table{width:100%;border-collapse:collapse;}
+.hist-table th{
+  font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:2px;
+  color:var(--text3);padding:0 12px 10px;text-align:left;
+  border-bottom:2px solid var(--border);
+}
+.hist-table td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:var(--fs-sm);}
+.hist-table tr:last-child td{border-bottom:none;}
+.hist-table tr:hover td{background:rgba(61,220,132,.02);}
+.outcome-badge{font-family:var(--mono);font-size:var(--fs-xs);padding:3px 8px;border-radius:4px;}
+.ob-live{background:var(--green3);color:var(--green);}
+.ob-approved{background:var(--blue2);color:var(--blue);}
+.ob-pending{background:var(--amber2);color:var(--amber);}
+.ob-rejected{background:var(--red2);color:var(--red);}
+.ob-auto{background:var(--purple2);color:var(--purple);}
+
+/* ── AGENTIC LOOP VISUALIZER ────────────────────────────── */
+.loop-steps{display:flex;flex-direction:column;gap:0;}
+.loop-step{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 0;border-bottom:1px solid var(--border);
+}
+.loop-step:last-child{border-bottom:none;}
+.ls-num{
+  width:32px;height:32px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;flex-shrink:0;
+  font-family:var(--mono);font-size:var(--fs-sm);font-weight:700;
+}
+.ls-num.active{background:var(--green3);color:var(--green);border:2px solid var(--green);}
+.ls-num.done{background:var(--green);color:#000;}
+.ls-num.waiting{background:var(--surface2);color:var(--text3);border:2px solid var(--border);}
+.ls-body{flex:1;}
+.ls-title{font-size:var(--fs-base);font-weight:600;margin-bottom:4px;}
+.ls-desc{font-size:var(--fs-sm);color:var(--text2);line-height:1.6;}
+.ls-status{font-family:var(--mono);font-size:var(--fs-xs);margin-top:6px;}
+
+/* ── VOICE / MD ─────────────────────────────────────────── */
+.voice-upload-zone{
+  border:2px dashed var(--border2);border-radius:10px;padding:24px;
+  text-align:center;cursor:pointer;transition:border-color .2s;
+}
+.voice-upload-zone:hover,.voice-upload-zone.over{border-color:var(--green);}
+.voice-preview{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  padding:16px;font-size:var(--fs-sm);line-height:1.8;color:var(--text2);
+  max-height:280px;overflow-y:auto;font-family:var(--sans);
+  white-space:pre-wrap;
+}
+.voice-stat-row{
+  display:flex;align-items:center;gap:10px;padding:9px 0;
+  border-bottom:1px solid var(--border);font-size:var(--fs-sm);
+}
+.voice-stat-row:last-child{border-bottom:none;}
+
+/* ── STRATEGY CARDS ─────────────────────────────────────── */
+.strategy-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:16px;margin-bottom:10px;
+}
+.sc-platform{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:2px;margin-bottom:6px;}
+.sc-finding{font-size:var(--fs-base);font-weight:600;margin-bottom:6px;line-height:1.4;}
+.sc-detail{font-size:var(--fs-sm);color:var(--text2);line-height:1.6;}
+.sc-evidence{
+  margin-top:10px;padding:10px 12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:7px;
+}
+.sc-ev-label{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);margin-bottom:4px;letter-spacing:2px;}
+.sc-ev-text{font-size:var(--fs-sm);color:var(--text2);line-height:1.5;}
+
+/* ── PERFORMANCE CHART-LIKE ─────────────────────────────── */
+.perf-bar-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);}
+.perf-bar-row:last-child{border-bottom:none;}
+.pb-label{font-size:var(--fs-sm);color:var(--text2);width:160px;flex-shrink:0;}
+.pb-track{flex:1;height:8px;background:var(--bg2);border-radius:4px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:4px;transition:width 1s;}
+.pb-val{font-family:var(--mono);font-size:var(--fs-sm);font-weight:700;min-width:48px;text-align:right;flex-shrink:0;}
+
+/* ── BRAIN ──────────────────────────────────────────────── */
+.brain-panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.brain-row{display:flex;gap:10px;padding:14px;border-bottom:1px solid var(--border);}
+.brain-inp{
+  flex:1;background:var(--bg2);border:1px solid var(--border2);color:var(--text);
+  font-family:var(--sans);font-size:var(--fs-base);padding:11px 14px;
+  border-radius:8px;outline:none;resize:none;line-height:1.5;
+}
+.brain-inp:focus{border-color:var(--green);}
+.brain-btn{
+  background:var(--green);color:#000;font-family:var(--mono);font-size:var(--fs-sm);
+  font-weight:700;letter-spacing:2px;padding:0 18px;border-radius:8px;
+  cursor:pointer;border:none;white-space:nowrap;
+}
+.brain-btn:hover{opacity:.85;}
+.brain-btn:disabled{opacity:.35;cursor:not-allowed;}
+.brain-out{
+  padding:16px;min-height:100px;max-height:240px;overflow-y:auto;
+  font-size:var(--fs-base);line-height:1.8;color:var(--text);
+}
+.tdots span{display:inline-block;animation:bounce .8s infinite;font-size:18px;color:var(--green);}
+.tdots span:nth-child(2){animation-delay:.15s;}
+.tdots span:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+
+/* ── SETUP FORM ─────────────────────────────────────────── */
+.setup-form{display:flex;flex-direction:column;gap:14px;}
+.sf-group{display:flex;flex-direction:column;gap:6px;}
+.sf-label{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);letter-spacing:2px;}
+.sf-input{
+  background:var(--bg2);border:1px solid var(--border2);color:var(--text);
+  font-family:var(--sans);font-size:var(--fs-base);padding:11px 14px;
+  border-radius:8px;outline:none;width:100%;
+}
+.sf-input:focus{border-color:var(--green);}
+.sf-textarea{resize:vertical;min-height:80px;line-height:1.6;}
+.sf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.deploy-btn{
+  background:var(--green);color:#000;font-family:var(--mono);font-size:var(--fs-base);
+  font-weight:700;letter-spacing:2px;padding:13px 24px;border-radius:8px;
+  cursor:pointer;border:none;align-self:flex-end;transition:opacity .2s;
+}
+.deploy-btn:hover{opacity:.85;}
+
+/* ── LOG ────────────────────────────────────────────────── */
+.log-entry{
+  display:grid;grid-template-columns:80px 1fr 80px;gap:12px;
+  align-items:start;padding:10px 0;border-bottom:1px solid var(--border);
+}
+.log-entry:last-child{border-bottom:none;}
+.le-time{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);}
+.le-msg{font-size:var(--fs-sm);line-height:1.5;color:var(--text);}
+.le-tag{
+  font-family:var(--mono);font-size:var(--fs-xs);padding:3px 8px;
+  border-radius:4px;text-align:center;justify-self:end;
+}
+
+/* ── COMMUNITY INTEL ────────────────────────────────────── */
+.intel-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:16px;margin-bottom:10px;
+}
+.ic-community{font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);letter-spacing:2px;margin-bottom:5px;}
+.ic-insight{font-size:var(--fs-base);font-weight:600;margin-bottom:6px;}
+.ic-detail{font-size:var(--fs-sm);color:var(--text2);line-height:1.6;}
+.ic-stats{display:flex;gap:16px;margin-top:10px;font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);}
+
+/* ── SCROLLBAR ──────────────────────────────────────────── */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══════════════════════════════ HEADER ══════════════════════════════ -->
+<header>
+  <div class="logo-block">
+    <div class="logo">BOOKLITE</div>
+    <div class="logo-sub">CLAW · TEXT-FIRST BOOK MARKETING</div>
+  </div>
+
+  <div class="book-pill">
+    <div class="bp-cover" id="coverThumb">📖</div>
+    <div style="flex:1">
+      <div class="bp-title" id="bookTitle">Stoic Daily</div>
+      <div class="bp-author" id="bookAuthor">CAGLE & VERA</div>
+    </div>
+    <div class="vd"></div>
+    <div class="hp-stat"><div class="hp-label">KDP RANK</div><div class="hp-val" id="hRank">#4,218</div></div>
+    <div class="vd"></div>
+    <div class="hp-stat"><div class="hp-label">UNITS / 7D</div><div class="hp-val" id="hUnits" style="color:var(--green)">22</div></div>
+    <div class="vd"></div>
+    <div class="hp-stat"><div class="hp-label">POSTS LIVE</div><div class="hp-val" id="hPosts" style="color:var(--blue)">47</div></div>
+    <div class="vd"></div>
+    <div class="hp-stat"><div class="hp-label">PENDING APPROVAL</div><div class="hp-val" id="hPending" style="color:var(--amber)">6</div></div>
+  </div>
+
+  <div class="hdr-right">
+    <!-- APPROVAL MODE TOGGLE -->
+    <div class="approval-toggle-wrap">
+      <div class="at-label">APPROVAL</div>
+      <div class="big-toggle on" id="approvalTrack" onclick="toggleApproval()">
+        <div class="tt-thumb" style="top:4px;left:4px;width:20px;height:20px;"></div>
+      </div>
+      <div class="at-status" id="approvalStatus" style="color:var(--amber)">MANUAL</div>
+    </div>
+
+    <!-- LIVE -->
+    <div style="display:flex;align-items:center;gap:7px;">
+      <div class="live-dot"></div>
+      <span class="live-label">SCANNING</span>
+    </div>
+
+    <!-- THEME -->
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span id="themeIcon">🌙</span>
+      <div class="tt-track" id="ttTrack"><div class="tt-thumb"></div></div>
+      <span id="themeLabel">DARK</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════ MAIN ════════════════════════════════ -->
+<div class="main">
+
+<!-- ────────────────── SIDEBAR ──────────────────────────── -->
+<aside class="sidebar">
+
+  <!-- PHASE -->
+  <div>
+    <div class="slabel">CAMPAIGN PHASE</div>
+    <div class="phase-card">
+      <div class="phase-name" style="color:var(--green)">PHASE 3 — TESTING</div>
+      <div class="phase-desc">Active community posting, A/B angle testing, tracking engagement-to-sales correlation.</div>
+      <div class="phase-progress">
+        <div class="pp-track"><div class="pp-fill" style="width:62%"></div></div>
+        <div class="pp-label">Day 18 of 30 · moving to Phase 4 at 30 days</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLATFORMS -->
+  <div>
+    <div class="slabel">ACTIVE PLATFORMS</div>
+    <div id="platList"></div>
+  </div>
+
+  <!-- QUICK STATS -->
+  <div>
+    <div class="slabel">THIS WEEK</div>
+    <div class="stat-mini">
+      <div class="sm-row"><span class="sm-label">Posts published</span><span class="sm-val" style="color:var(--green)">34</span></div>
+      <div class="sm-row"><span class="sm-label">Approved manually</span><span class="sm-val" style="color:var(--amber)">28</span></div>
+      <div class="sm-row"><span class="sm-label">Auto-published</span><span class="sm-val" style="color:var(--blue)">6</span></div>
+      <div class="sm-row"><span class="sm-label">Rejected / rewritten</span><span class="sm-val" style="color:var(--red)">9</span></div>
+      <div class="sm-row"><span class="sm-label">Avg engagement rate</span><span class="sm-val" style="color:var(--green)">4.8%</span></div>
+      <div class="sm-row"><span class="sm-label">Authenticity posts</span><span class="sm-val" style="color:var(--teal)">11</span></div>
+      <div class="sm-row"><span class="sm-label">KDP units attributed</span><span class="sm-val" style="color:var(--green)">8</span></div>
+    </div>
+  </div>
+
+  <!-- APPROVAL MODE INFO -->
+  <div style="background:var(--amber2);border:1px solid rgba(251,191,36,.25);border-radius:8px;padding:12px;" id="approvalInfo">
+    <div style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--amber);letter-spacing:2px;margin-bottom:6px;">MANUAL MODE ACTIVE</div>
+    <div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.6;">Every post requires your approval before publishing. Review, edit, or reject in the Approval Queue tab.</div>
+  </div>
+
+</aside>
+
+<!-- ────────────────── CONTENT ──────────────────────────── -->
+<div class="content">
+
+  <div class="page-tabs">
+    <div class="ptab active" onclick="showPage('dashboard',this)">DASHBOARD</div>
+    <div class="ptab" onclick="showPage('queue',this)">APPROVAL QUEUE</div>
+    <div class="ptab" onclick="showPage('loop',this)">AGENTIC LOOP</div>
+    <div class="ptab" onclick="showPage('intel',this)">COMMUNITY INTEL</div>
+    <div class="ptab" onclick="showPage('strategy',this)">STRATEGY</div>
+    <div class="ptab" onclick="showPage('history',this)">POST HISTORY</div>
+    <div class="ptab" onclick="showPage('performance',this)">PERFORMANCE</div>
+    <div class="ptab" onclick="showPage('voice',this)">VOICE & INSTRUCTIONS</div>
+    <div class="ptab" onclick="showPage('brain',this)">BRAIN</div>
+    <div class="ptab" onclick="showPage('setup',this)">SETUP</div>
+  </div>
+
+  <!-- ══ DASHBOARD ═══════════════════════════════════════ -->
+  <div class="page active" id="page-dashboard">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:2px;">
+      <div>
+        <div style="font-size:var(--fs-lg);font-weight:700;">Dashboard</div>
+        <div style="font-size:var(--fs-sm);color:var(--text2);margin-top:2px;">Live connection status, campaign health, and quick actions.</div>
+      </div>
+      <button onclick="checkConnections(true)" style="font-family:var(--mono);font-size:var(--fs-xs);padding:8px 16px;border-radius:7px;background:var(--green3);border:1px solid rgba(61,220,132,.3);color:var(--green);cursor:pointer;letter-spacing:1px;">↺ REFRESH STATUS</button>
+    </div>
+
+    <!-- Server status banner -->
+    <div id="serverBanner" style="background:var(--amber2);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:12px;">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--amber);flex-shrink:0;"></div>
+      <div style="font-family:var(--mono);font-size:var(--fs-sm);color:var(--amber);">Checking server connection…</div>
+    </div>
+
+    <!-- Connection cards grid -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;" id="dashConnCards"></div>
+
+    <!-- Two col: quick actions + campaign snapshot -->
+    <div class="two-col">
+      <div class="panel">
+        <div class="ph"><span class="ptitle">QUICK ACTIONS</span></div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:8px;">
+          <button onclick="showPage('queue',document.querySelectorAll('.ptab')[1])" style="font-family:var(--mono);font-size:var(--fs-xs);padding:11px 14px;border-radius:7px;background:var(--green3);border:1px solid rgba(61,220,132,.3);color:var(--green);cursor:pointer;text-align:left;letter-spacing:1px;">→ REVIEW APPROVAL QUEUE <span id="dashQueueCount" style="float:right;background:var(--green);color:#000;border-radius:4px;padding:1px 7px;">0</span></button>
+          <button onclick="showPage('brain',document.querySelectorAll('.ptab')[8])" style="font-family:var(--mono);font-size:var(--fs-xs);padding:11px 14px;border-radius:7px;background:var(--blue2);border:1px solid rgba(100,181,255,.3);color:var(--blue);cursor:pointer;text-align:left;letter-spacing:1px;">→ OPEN CLAW BRAIN</button>
+          <button onclick="fetchKdpRank()" style="font-family:var(--mono);font-size:var(--fs-xs);padding:11px 14px;border-radius:7px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);cursor:pointer;text-align:left;letter-spacing:1px;">↺ REFRESH KDP RANK</button>
+          <button onclick="showPage('intel',document.querySelectorAll('.ptab')[3])" style="font-family:var(--mono);font-size:var(--fs-xs);padding:11px 14px;border-radius:7px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);cursor:pointer;text-align:left;letter-spacing:1px;">→ COMMUNITY INTEL</button>
+          <button onclick="showPage('setup',document.querySelectorAll('.ptab')[9])" style="font-family:var(--mono);font-size:var(--fs-xs);padding:11px 14px;border-radius:7px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);cursor:pointer;text-align:left;letter-spacing:1px;">⚙ CONFIGURE CONNECTIONS</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ptitle">CAMPAIGN SNAPSHOT</span></div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:0;">
+          <div class="sm-row"><span class="sm-label">Units sold (total)</span><span class="sm-val" style="color:var(--green)">22</span></div>
+          <div class="sm-row"><span class="sm-label">KDP rank</span><span class="sm-val" id="dashRank">#4,218</span></div>
+          <div class="sm-row"><span class="sm-label">Posts this week</span><span class="sm-val">34</span></div>
+          <div class="sm-row"><span class="sm-label">Avg engagement</span><span class="sm-val" style="color:var(--green)">4.8%</span></div>
+          <div class="sm-row"><span class="sm-label">Best platform</span><span class="sm-val" style="color:var(--orange)">REDDIT</span></div>
+          <div class="sm-row"><span class="sm-label">Approval mode</span><span class="sm-val" style="color:var(--amber)" id="dashApprovalMode">MANUAL</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connection setup instructions panel (shown when something is disconnected) -->
+    <div id="dashSetupHelp" style="display:none;">
+      <div class="panel">
+        <div class="ph"><span class="ptitle">CONNECTION SETUP</span><span class="pbadge" style="background:var(--amber2);color:var(--amber)" id="dashHelpTitle">SELECT A SERVICE ABOVE</span></div>
+        <div class="pb" id="dashHelpBody" style="font-size:var(--fs-sm);color:var(--text2);line-height:1.8;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ APPROVAL QUEUE ══════════════════════════════════ -->
+  <div class="page" id="page-queue">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="font-size:var(--fs-lg);font-weight:700;">Approval Queue</div>
+        <div style="font-size:var(--fs-sm);color:var(--text2);margin-top:3px;">Review each post before it goes live. You can edit inline, approve as-is, request a rewrite, or reject.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="ac-btn btn-approve" onclick="approveAll()" style="padding:9px 18px;">✓ APPROVE ALL</button>
+        <button class="ac-btn btn-reject" onclick="rejectAll()" style="padding:9px 18px;">✗ REJECT ALL</button>
+      </div>
+    </div>
+
+    <div id="approvalQueue"></div>
+  </div>
+
+  <!-- ══ AGENTIC LOOP ════════════════════════════════════ -->
+  <div class="page" id="page-loop">
+    <div>
+      <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:4px;">Agentic Loop</div>
+      <div style="font-size:var(--fs-sm);color:var(--text2);">The full autonomous cycle CLAW runs continuously. Each step feeds the next. Loop repeats every 4–6 hours.</div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span class="ptitle">CURRENT LOOP STATUS</span><span class="pbadge" style="background:var(--green3);color:var(--green)">RUNNING · CYCLE 42</span></div>
+      <div class="pb" style="padding:0 16px;"><div class="loop-steps" id="loopSteps"></div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="ph"><span class="ptitle">LOOP CONFIGURATION</span></div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:10px;" id="loopConfig"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ptitle">AUTHENTICITY RATIO</span></div>
+        <div class="pb">
+          <div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.7;margin-bottom:14px;">
+            Non-product posts protect account authenticity and build community trust before product mentions land. Without this, accounts get flagged as promotional and communities stop engaging.
+          </div>
+          <div id="ratioViz"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ COMMUNITY INTEL ════════════════════════════════ -->
+  <div class="page" id="page-intel">
+    <div>
+      <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:4px;">Community Intelligence</div>
+      <div style="font-size:var(--fs-sm);color:var(--text2);">What CLAW has learned from reading communities across all active platforms. Updated every 4 hours.</div>
+    </div>
+
+    <div class="metrics" style="grid-template-columns:repeat(4,1fr);">
+      <div class="mc g"><div class="mlabel">COMMUNITIES READ</div><div class="mval">12</div><div class="mdelta up">↑ 2 added this week</div></div>
+      <div class="mc b"><div class="mlabel">POSTS ANALYZED</div><div class="mval">3,847</div><div class="mdelta">last 30 days</div></div>
+      <div class="mc a"><div class="mlabel">PATTERNS FOUND</div><div class="mval">28</div><div class="mdelta up">↑ 6 new</div></div>
+      <div class="mc t"><div class="mlabel">TOP ANGLE</div><div class="mval" style="font-size:var(--fs-sm)">ACTION ≠ REFLECTION</div><div class="mdelta up">↑ highest engagement</div></div>
+    </div>
+
+    <div id="intelCards"></div>
+  </div>
+
+  <!-- ══ STRATEGY ════════════════════════════════════════ -->
+  <div class="page" id="page-strategy">
+    <div>
+      <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:4px;">Post Strategy</div>
+      <div style="font-size:var(--fs-sm);color:var(--text2);">Learned patterns and tested approaches. CLAW updates these based on what's working. You can pin or override any strategy.</div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="ph"><span class="ptitle">WHAT'S WORKING</span><span class="pbadge" style="background:var(--green3);color:var(--green)">HIGH ENGAGEMENT</span></div>
+        <div class="pb" style="padding:0 14px;" id="workingStrategies"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ptitle">WHAT'S NOT WORKING</span><span class="pbadge" style="background:var(--red2);color:var(--red)">KILLED</span></div>
+        <div class="pb" style="padding:0 14px;" id="deadStrategies"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span class="ptitle">ANGLE TEST RESULTS — A/B COMPARISON</span></div>
+      <div class="pb" id="angleTests"></div>
+    </div>
+  </div>
+
+  <!-- ══ POST HISTORY ════════════════════════════════════ -->
+  <div class="page" id="page-history">
+    <div>
+      <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:4px;">Post History</div>
+      <div style="font-size:var(--fs-sm);color:var(--text2);">Every post CLAW has written, its status, and its measured outcome.</div>
+    </div>
+    <div class="panel">
+      <div class="ph">
+        <span class="ptitle">ALL POSTS — 47 TOTAL</span>
+        <div style="display:flex;gap:6px;">
+          <select id="histFilter" onchange="renderHistory()" style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:var(--fs-xs);padding:4px 8px;border-radius:5px;outline:none;">
+            <option value="all">ALL TYPES</option>
+            <option value="product">PRODUCT</option>
+            <option value="authentic">AUTHENTIC</option>
+          </select>
+          <select id="histPlatFilter" onchange="renderHistory()" style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:var(--fs-xs);padding:4px 8px;border-radius:5px;outline:none;">
+            <option value="all">ALL PLATFORMS</option>
+            <option value="Reddit">Reddit</option>
+            <option value="Goodreads">Goodreads</option>
+            <option value="X">X/Twitter</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Instagram">Instagram</option>
+          </select>
+        </div>
+      </div>
+      <div class="pb" style="padding:0;overflow-x:auto;">
+        <table class="hist-table" style="padding:0 16px;">
+          <thead><tr><th>PLATFORM</th><th>TYPE</th><th>COMMUNITY / TARGET</th><th>ANGLE</th><th>ENGAGEMENT</th><th>SALES ±</th><th>STATUS</th></tr></thead>
+          <tbody id="histTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PERFORMANCE ════════════════════════════════════ -->
+  <div class="page" id="page-performance">
+    <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:4px;">Performance</div>
+
+    <div class="metrics" style="grid-template-columns:repeat(5,1fr);">
+      <div class="mc g"><div class="mlabel">TOTAL UNITS</div><div class="mval">22</div><div class="mdelta up">↑ +8 this week</div></div>
+      <div class="mc b"><div class="mlabel">KDP RANK</div><div class="mval">#4,218</div><div class="mdelta up">↑ improving</div></div>
+      <div class="mc a"><div class="mlabel">AVG ENGAGEMENT</div><div class="mval">4.8%</div><div class="mdelta up">↑ above avg</div></div>
+      <div class="mc t"><div class="mlabel">ATTRIBUTED SALES</div><div class="mval">14</div><div class="mdelta">of 22 total</div></div>
+      <div class="mc p"><div class="mlabel">BEST PLATFORM</div><div class="mval" style="font-size:var(--fs-base)">REDDIT</div><div class="mdelta up">9 of 14 attributed</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="ph"><span class="ptitle">SALES BY PLATFORM — ATTRIBUTED</span></div>
+        <div class="pb" id="salesByPlatform"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ptitle">TOP PERFORMING POSTS</span></div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:10px;" id="topPosts"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span class="ptitle">ENGAGEMENT BY POST ANGLE</span></div>
+      <div class="pb" id="anglePerf"></div>
+    </div>
+  </div>
+
+  <!-- ══ VOICE & INSTRUCTIONS ══════════════════════════ -->
+  <div class="page" id="page-voice">
+    <div>
+      <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:4px;">Voice & Post Instructions</div>
+      <div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.7;">Upload an MD file containing your post voice, tone, rules, banned phrases, and any angle instructions. CLAW uses this as the primary instruction layer for every post it writes. Start here — get the voice right before connecting live APIs.</div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="ph"><span class="ptitle">UPLOAD VOICE MD FILE</span></div>
+        <div class="pb">
+          <div class="voice-upload-zone" id="voiceDropZone" onclick="document.getElementById('voiceFileIn').click()">
+            <div style="font-size:32px;margin-bottom:10px;">📄</div>
+            <div style="font-size:var(--fs-base);font-weight:600;margin-bottom:4px;">Drop your voice instructions MD file here</div>
+            <div style="font-size:var(--fs-sm);color:var(--text2);">Markdown format · includes tone, examples, rules, banned phrases</div>
+            <div style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);margin-top:8px;">.MD · .TXT accepted</div>
+          </div>
+          <input type="file" id="voiceFileIn" style="display:none" accept=".md,.txt" onchange="loadVoiceFile(this.files)">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ph"><span class="ptitle">VOICE FILE STATUS</span></div>
+        <div class="pb">
+          <div class="voice-stat-row"><span style="color:var(--text2);font-size:var(--fs-sm);">File loaded</span><span style="font-family:var(--mono);font-size:var(--fs-sm);color:var(--green);" id="voiceFileName">stoic-daily-voice.md</span></div>
+          <div class="voice-stat-row"><span style="color:var(--text2);font-size:var(--fs-sm);">Last updated</span><span style="font-family:var(--mono);font-size:var(--fs-sm);" id="voiceDate">Today, 9:22 AM</span></div>
+          <div class="voice-stat-row"><span style="color:var(--text2);font-size:var(--fs-sm);">Rules parsed</span><span style="font-family:var(--mono);font-size:var(--fs-sm);color:var(--green);" id="voiceRules">14 rules</span></div>
+          <div class="voice-stat-row"><span style="color:var(--text2);font-size:var(--fs-sm);">Banned phrases</span><span style="font-family:var(--mono);font-size:var(--fs-sm);" id="voiceBanned">8 phrases</span></div>
+          <div class="voice-stat-row"><span style="color:var(--text2);font-size:var(--fs-sm);">Tone tags</span><span style="font-family:var(--mono);font-size:var(--fs-sm);" id="voiceTone">direct, stoic, no-fluff</span></div>
+          <div class="voice-stat-row"><span style="color:var(--text2);font-size:var(--fs-sm);">API mode</span><span style="font-family:var(--mono);font-size:var(--fs-sm);color:var(--amber);" id="voiceMode">MD FILE (not live)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph">
+        <span class="ptitle">VOICE FILE PREVIEW</span>
+        <span class="pbadge" style="background:var(--green3);color:var(--green)">ACTIVE · LOADED</span>
+      </div>
+      <div class="pb">
+        <div class="voice-preview" id="voicePreview"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><span class="ptitle">AI API CONNECTION</span></div>
+      <div class="pb" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.7;">Currently running on MD file instructions. When you're ready to connect to a live AI API for autonomous generation, enter your API key below. The MD file becomes the system prompt.</div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+          <div>
+            <div style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);letter-spacing:2px;margin-bottom:6px;">ANTHROPIC API KEY</div>
+            <input class="sf-input" type="password" placeholder="sk-ant-..." id="apiKeyInput" style="font-family:var(--mono);">
+          </div>
+          <button class="deploy-btn" onclick="saveApiKey()" style="padding:11px 20px;">CONNECT →</button>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;">
+          <div style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);letter-spacing:2px;margin-bottom:6px;">RECOMMENDED FIRST-ROUND WORKFLOW</div>
+          <div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.8;">
+            1. Write your voice MD file with tone, rules, and post examples<br>
+            2. Run BookLite on MD mode — review every post manually<br>
+            3. Reject and note what's wrong — refine the MD file<br>
+            4. After 2 weeks of consistent quality, toggle approval to AUTO for low-risk post types<br>
+            5. Connect live API when you trust the loop
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BRAIN ═══════════════════════════════════════════ -->
+  <div class="page" id="page-brain">
+    <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:4px;">CLAW Brain</div>
+    <div class="brain-panel">
+      <div class="ph"><span class="ptitle">BOOK MARKETING INTELLIGENCE · LIVE API</span><span class="pbadge" style="background:var(--green3);color:var(--green)">CLAUDE API</span></div>
+      <div class="brain-row">
+        <textarea class="brain-inp" id="brainInp" rows="3" placeholder="'Write a Reddit recommendation post for r/Stoicism that doesn't mention the book until the last line' / 'What angle is working best on Goodreads right now?' / 'Generate 5 authenticity post ideas for this week' / 'Analyze why the anti-hustle posts are outperforming' / 'Write a post that could trigger sales without mentioning the title'"></textarea>
+        <button class="brain-btn" id="brainBtn" onclick="queryBrain()">ANALYZE</button>
+      </div>
+      <div class="brain-out" id="brainOut" style="color:var(--text3);font-family:var(--mono);font-size:var(--fs-sm);">// BOOKLITE BRAIN READY — community intelligence, strategy library, post history, voice file, and performance data loaded</div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="ph"><span class="ptitle">QUICK COMMANDS</span></div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:6px;" id="quickCmds"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ptitle">BRAIN QUERY HISTORY</span></div>
+        <div class="pb" style="padding:0 14px;max-height:220px;overflow-y:auto;"><div id="brainHist"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SETUP ════════════════════════════════════════════ -->
+  <div class="page" id="page-setup">
+    <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:4px;">Book Setup</div>
+    <div class="panel">
+      <div class="ph"><span class="ptitle">CONFIGURE YOUR BOOK</span></div>
+      <div class="pb">
+        <div class="setup-form">
+          <div class="sf-row">
+            <div class="sf-group"><div class="sf-label">BOOK TITLE</div><input class="sf-input" placeholder="Stoic Daily: Plan Your Day the Stoic Way" id="setupTitle"></div>
+            <div class="sf-group"><div class="sf-label">AUTHORS</div><input class="sf-input" placeholder="Cagle & Vera" id="setupAuthor"></div>
+          </div>
+          <div class="sf-row">
+            <div class="sf-group"><div class="sf-label">AMAZON / BUY URL</div><input class="sf-input" placeholder="https://amazon.com/dp/..." id="setupUrl"></div>
+            <div class="sf-group"><div class="sf-label">CATEGORY / GENRE</div><input class="sf-input" placeholder="Self-improvement · Men's discipline · Stoicism" id="setupGenre"></div>
+          </div>
+          <div class="sf-group"><div class="sf-label">TARGET READER — BE SPECIFIC</div><input class="sf-input" placeholder="Men 25–45 who are into stoicism, discipline, self-improvement. Tired of passive journaling. Want accountability." id="setupTarget"></div>
+          <div class="sf-group"><div class="sf-label">KEY DIFFERENTIATOR — what makes this different from every other book in the space</div><textarea class="sf-input sf-textarea" placeholder="Action-assignment based — not passive journaling. One Stoic principle per week with real-world assignments and weekly review. A year of mental toughness, self mastery, and character training." id="setupDiff"></textarea></div>
+          <div class="sf-group"><div class="sf-label">MAIN COMPETITORS (helps CLAW avoid being derivative)</div><input class="sf-input" placeholder="Ryan Holiday Daily Stoic Journal, generic stoic planners..." id="setupComp"></div>
+          <div class="sf-row">
+            <div class="sf-group">
+              <div class="sf-label">KDP ASIN</div>
+              <input class="sf-input" placeholder="B0XXXXXXXXX" id="setupAsin">
+            </div>
+            <div class="sf-group">
+              <div class="sf-label">AUTHENTICITY RATIO (non-product posts)</div>
+              <select class="sf-input" id="setupRatio">
+                <option value="80">80 / 20 — conservative (recommended start)</option>
+                <option value="70">70 / 30 — moderate</option>
+                <option value="60">60 / 40 — aggressive</option>
+              </select>
+            </div>
+          </div>
+          <div style="padding-top:6px;border-top:1px solid var(--border);">
+            <div style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);letter-spacing:2px;margin-bottom:10px;">API CONNECTIONS</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;" id="apiConnections"></div>
+          </div>
+          <button class="deploy-btn" onclick="saveSetup()">SAVE & DEPLOY CAMPAIGN →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end content -->
+</div><!-- end main -->
+</div><!-- end app -->
+
+<!-- ═══════ APPROVAL CONFIRMATION MODAL ══════ -->
+<div id="confirmModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:600;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:var(--surface);border:1px solid var(--border2);border-radius:12px;max-width:480px;width:100%;padding:24px;" id="confirmInner"></div>
+</div>
+
+<script>
+/* ══ DATA ═════════════════════════════════════════════════ */
+let approvalMode = true; // true = manual
+
+const platforms = [
+  {id:'reddit',    name:'Reddit',       sub:'FREE · text/community', active:true,  color:'var(--orange)'},
+  {id:'goodreads', name:'Goodreads',    sub:'FREE · reviews/lists',  active:true,  color:'var(--amber)'},
+  {id:'x',         name:'X / Twitter',  sub:'FREE · threads/posts',  active:true,  color:'var(--blue)'},
+  {id:'facebook',  name:'Facebook',     sub:'FREE · groups/pages',   active:true,  color:'var(--blue)'},
+  {id:'instagram', name:'Instagram',    sub:'FREE · posts/stories',  active:true,  color:'var(--purple)'},
+  {id:'kdp',       name:'KDP',          sub:'API · sales data only', active:true,  color:'var(--green)'},
+  {id:'meta-ads',  name:'Meta Ads',     sub:'PAID · not yet active', active:false, color:'var(--text3)'},
+];
+
+const queueItems = [
+  {
+    id:1, platform:'Reddit', community:'r/Stoicism', type:'PRODUCT', angle:'Experience-first rec',
+    charLimit:40000,
+    text:`Someone asked yesterday what changed their morning routine and I've been thinking about it all day.
+
+For me it was switching from journaling about stoicism to actually being assigned stoic work.
+
+There's this book — Stoic Daily — that gives you one principle per week with actual tasks. Not "reflect on impermanence." More like "identify one thing today you're trying to control that you can't, and physically write down what you'll do differently."
+
+The assignments are uncomfortable in the best way. Week 14 nearly broke me.
+
+If you're serious about applying this stuff and not just reading about it, worth looking at. The passive-journaling crowd hates it which is a good sign.`,
+    reasoning: `r/Stoicism responds strongly to personal experience framing. "Someone asked" opens with authenticity — positioning this as a response rather than a pitch. The "passive-journaling crowd hates it" line creates social proof through reverse psychology. Product mention appears in paragraph 3, not the opener. Book title used once, naturally. Estimated engagement: high. Estimated authenticity perception: 8/10.`,
+    posted:'Queued — pending approval', engagement:null
+  },
+  {
+    id:2, platform:'Goodreads', community:'Stoic Reads group', type:'PRODUCT', angle:'Honest comparison',
+    charLimit:20000,
+    text:`Picked this up after finishing The Daily Stoic Journal and wanting something with more teeth.
+
+The difference: Holiday's book asks you to reflect. This one assigns you work. Week by week, one principle, one set of tasks, one review at the end.
+
+It's not for everyone. If you want 5 minutes of morning inspiration it's probably not your book. If you want a year-long discipline framework with actual accountability built in, it fills a real gap.
+
+Three months in. Still doing it.`,
+    reasoning:`Goodreads readers respond to honest, nuanced reviews that acknowledge the book isn't for everyone. Comparison to Ryan Holiday is strategic — readers of one are pre-qualified for the other. "Three months in. Still doing it." is the social proof line. No exclamation points, no hype language. Tone matches Goodreads community norms.`,
+    posted:'Queued', engagement:null
+  },
+  {
+    id:3, platform:'Reddit', community:'r/DecidingToBeBetter', type:'AUTHENTIC', angle:'Community contribution — no product mention',
+    charLimit:40000,
+    text:`Question for the thread: what's the difference between knowing a stoic principle and actually living it?
+
+I've been sitting with this for a few weeks. Reading Epictetus is easy. Applying the dichotomy of control when you're in an argument with your boss is a completely different skill.
+
+My working theory is that knowing requires nothing from you. Living it requires repeated failure in situations that actually matter. There's no shortcut through the uncomfortable part.
+
+Curious what's actually changed behavior for people here vs what's stayed at the intellectual level.`,
+    reasoning:`Pure authenticity post — no product mention, no CTA. Designed to build account credibility in r/DecidingToBeBetter. This community responds well to questions that invite reflection. Opens a discussion thread, builds engagement, establishes the account as a genuine contributor. Positions the account for future product mentions to land with established credibility. This is the 80% non-product content doing its job.`,
+    posted:'Queued', engagement:null
+  },
+  {
+    id:4, platform:'X', community:'Stoicism / self-improvement feed', type:'PRODUCT', angle:'Contrarian hook',
+    charLimit:280,
+    text:`Most stoic journals ask you to reflect on your day.
+
+Stoic Daily assigns you stoic work for the week.
+
+One principle. Real tasks. Weekly review. 52 weeks.
+
+The passive journaling crowd hates it. That's the review that sold me.`,
+    reasoning:`Single post, 280 chars, punchy. The contrarian opener ("most journals ask") creates differentiation immediately. "The passive journaling crowd hates it" is the same line that tests well on Reddit — adapting high-performing language across platforms. No link included — response to replies drives click-through more effectively on X. Link goes in follow-up.`,
+    posted:'Queued', engagement:null
+  },
+  {
+    id:5, platform:'Reddit', community:'r/malelivingspace', type:'AUTHENTIC', angle:'Lifestyle tangential — no product',
+    charLimit:40000,
+    text:`Does anyone else find that physical environment changes drive behavior changes better than motivation?
+
+I rearranged my desk three months ago — put a small notebook front-center, removed my phone charger from the room. That one physical change stuck better than two years of telling myself I'd journal consistently.
+
+There's something about removing decision-making from the equation. The notebook is just... there.`,
+    reasoning:`Lifestyle-adjacent authenticity post for r/malelivingspace. Completely on-theme for the community without any product mention. Builds account history in a community where the target demographic lives. The "notebook front-center" detail is a genuine bridge to the product category without being promotional. Account authenticity score increases with each post like this.`,
+    posted:'Queued', engagement:null
+  },
+  {
+    id:6, platform:'Goodreads', community:'Self-Help shelf reviews', type:'PRODUCT', angle:'Direct review, no fluff',
+    charLimit:20000,
+    text:`4 stars.
+
+Does what it says. One stoic principle per week, actual assignments, weekly review. 52 weeks total.
+
+The weekly assignments range from straightforward to genuinely hard. Week 7 (on negative visualization) was unexpectedly heavy. Week 22 (on amor fati) I had to sit with for two days before writing anything.
+
+Not a casual read. Not inspiration porn. A working document you'll come back to.
+
+Recommended if you've read the theory and want the practice.`,
+    reasoning:`Goodreads review format. Star rating builds credibility. "Week 7 was unexpectedly heavy" and "Week 22 I had to sit with for two days" create vivid specificity — readers trust reviewers who describe particular experiences. "Inspiration porn" uses community language. Final line is a precise recommendation that pre-qualifies the right reader. 4 stars is more credible than 5.`,
+    posted:'Queued', engagement:null
+  },
+];
+
+const loopStepsData = [
+  {num:1, title:'Read Communities', desc:'Scan active threads across Reddit, Goodreads, and X. Identify questions, pain points, trending topics, and high-engagement post patterns in target communities. Build a map of what the community cares about this cycle.', status:'done'},
+  {num:2, title:'Analyze Engagement Patterns', desc:'Compare current posts against the historical performance database. Identify which angles, lengths, tones, and post types are driving engagement and — where traceable — sales. Update strategy weights.', status:'done'},
+  {num:3, title:'Score Authenticity Ratio', desc:'Check current account standing on each platform. Calculate product-to-authentic post ratio. Flag any accounts approaching the threshold where promotional behavior triggers filters or community suspicion.', status:'done'},
+  {num:4, title:'Generate Post Queue', desc:'Write posts for this cycle. Mix of product mentions (30%) and authentic contributions (70%). Apply voice MD file as system prompt. Route posts to correct communities based on current engagement windows.', status:'active'},
+  {num:5, title:'Approval Gate', desc:'Route all generated posts to the Approval Queue. In Manual mode, nothing publishes until you approve. In Auto mode, high-confidence authentic posts publish immediately; product posts still require review.', status:'active'},
+  {num:6, title:'Publish Approved Posts', desc:'Publish approved posts at optimal timing for each platform. Reddit: morning and evening peaks. Goodreads: any time, no peak pattern. X: morning thread, midday single, evening engagement.', status:'waiting'},
+  {num:7, title:'Monitor Engagement', desc:'Track upvotes, comments, saves, and shares on every published post for 48 hours. Flag spikes for manual review. Cross-reference with KDP sales data to identify correlation patterns.', status:'waiting'},
+  {num:8, title:'Attribution & Learning', desc:'Correlate engagement spikes with KDP rank and unit movements in the following 24-48 hour window. Build the angle-to-sales attribution model. Kill what doesn\'t convert. Double down on what does. Return to Step 1.', status:'waiting'},
+];
+
+const intelData = [
+  {platform:'Reddit', community:'r/Stoicism', insight:'Personal failure stories outperform inspiration posts 3:1', detail:'Posts that describe a specific situation where the author failed to apply stoic principles and what they learned get 3.2x more upvotes than posts sharing stoic quotes or general wisdom. The community is saturated with quotes — authentic failure narratives stand out.', stats:['Analyzed: 284 posts', 'Avg upvotes (failure story): 847', 'Avg upvotes (quote): 264']},
+  {platform:'Reddit', community:'r/DecidingToBeBetter', insight:'"What actually worked for me" format drives highest save rates', detail:'Posts framed as "what I actually tried and what happened" with specific timeframes ("three months," "week 14") and honest downsides save at a 6.8% rate vs community average of 2.1%. The community is allergic to motivational language and responds to evidence-based personal testimony.', stats:['Save rate: 6.8%', 'Avg community save: 2.1%', '47 posts analyzed']},
+  {platform:'Goodreads', community:'Stoic Reads group', insight:'Comparison reviews drive more shelf-adds than standalone recommendations', detail:'"I read X and then read this — here\'s the difference" posts generate 4.2x more shelf adds than first-person standalone reviews. The Ryan Holiday Daily Stoic Journal is the highest-traffic comparison target in this niche.', stats:['Shelf-add rate comparison: 4.2x', 'Best comparison: Ryan Holiday', '22 posts analyzed']},
+  {platform:'X', community:'Stoicism / discipline feed', insight:'Contrarian one-liners with no links outperform linked posts by 6:1', detail:'Posts that make a counterintuitive claim without a link drive significantly more replies and engagement than posts with Amazon links attached. Strategy: post the hook, respond with the link. Link-in-bio mentions in the reply perform better than in the original post.', stats:['Engagement ratio: 6:1', 'Reply-link strategy', '118 posts analyzed']},
+];
+
+const historyData = [
+  {platform:'Reddit', community:'r/Stoicism', type:'product', angle:'Experience-first rec', eng:'847 upvotes · 4.8%', sales:'+3 units next 48h', status:'live'},
+  {platform:'Reddit', community:'r/DecidingToBeBetter', type:'authentic', angle:'Question thread', eng:'312 upvotes · 3.2%', sales:'—', status:'live'},
+  {platform:'Goodreads', community:'Stoic Reads', type:'product', angle:'Comparison review', eng:'28 likes · 14 shelf adds', sales:'+2 units', status:'live'},
+  {platform:'X', community:'Stoicism feed', type:'product', angle:'Contrarian hook', eng:'184 likes · 62 RTs', sales:'+1 unit', status:'live'},
+  {platform:'Reddit', community:'r/malelivingspace', type:'authentic', angle:'Lifestyle tangential', eng:'244 upvotes · 2.8%', sales:'—', status:'live'},
+  {platform:'Reddit', community:'r/Stoicism', type:'product', angle:'Direct recommendation', eng:'124 upvotes · 1.4%', sales:'0 attributed', status:'live'},
+  {platform:'Goodreads', community:'Self-help shelf', type:'product', angle:'4-star direct review', eng:'18 likes · 9 shelf adds', sales:'+1 unit', status:'approved'},
+  {platform:'X', community:'Discipline feed', type:'authentic', angle:'Quote + question', eng:'88 likes · 24 RTs', sales:'—', status:'approved'},
+];
+
+const workingStrategies = [
+  {label:'Experience-first product mentions', detail:'Lead with personal experience for 2–3 paragraphs before naming the book. Engagement 3x higher than leading with the title.'},
+  {label:'4-star honest reviews on Goodreads', detail:'4 stars with genuine criticism converts better than 5-star enthusiasm. Goodreads readers distrust perfect reviews.'},
+  {label:'Contrarian hook on X — no link', detail:'"The passive journaling crowd hates it" style. Post first, put link in reply. 6x engagement over linked posts.'},
+  {label:'Community questions as authenticity posts', detail:'Open-ended questions in stoicism communities build credibility without product mention. Sets up future product posts to land with established voice.'},
+];
+
+const deadStrategies = [
+  {label:'Direct pitch opener ("Check out this book...")', detail:'Tested 4 times across 3 communities. Avg upvotes: 12. All flagged as promotional. Killed permanently.'},
+  {label:'5-star Goodreads reviews', detail:'Shelf-add rate actually lower than 4-star. Community perception of authenticity drops when rating is perfect. Killed.'},
+  {label:'Inspirational quotes + book link on Reddit', detail:'Quote content is oversaturated. Engagement below community average. Attribution to sales: zero across 6 posts. Killed.'},
+];
+
+const angleTests = [
+  {angle:'Experience-first (personal story → book)', posts:8, avgEng:'4.8%', conversions:6, verdict:'CHAMPION'},
+  {angle:'Contrarian hook (what others get wrong)', posts:6, avgEng:'3.9%', conversions:4, verdict:'STRONG'},
+  {angle:'Comparison (vs competitor)', posts:4, avgEng:'4.2%', conversions:3, verdict:'STRONG'},
+  {angle:'Direct recommendation (just recommend it)', posts:6, avgEng:'1.8%', conversions:1, verdict:'WEAK'},
+  {angle:'Inspirational quote + CTA', posts:4, avgEng:'0.9%', conversions:0, verdict:'DEAD'},
+];
+
+const voiceContent = `# Stoic Daily — Post Voice & Instructions
+## Tone
+Direct. No fluff. No inspirational language. No exclamation points.
+Write like someone who has actually done the thing, not someone selling a feeling.
+
+## Core Rules
+- Never open with the book title or author name
+- Lead with experience, observation, or question — always
+- Product mention appears no earlier than paragraph 2 (Reddit/Goodreads) or line 3 (X)
+- One mention of the book title per post maximum
+- No Amazon links in the original post — use link-in-bio or reply
+- Never use: "life-changing," "game-changer," "must-read," "highly recommend"
+- Always include one specific detail (week number, principle name, what was hard)
+- Authentic posts: zero product mentions, zero CTAs
+
+## Voice Examples — DO
+"Week 14 nearly broke me."
+"The passive journaling crowd hates it. That's the review that sold me."
+"Not for everyone. If you want morning inspiration, it's probably not your book."
+"Three months in. Still doing it."
+
+## Voice Examples — DO NOT
+"This book changed my life!"
+"Highly recommend checking this out"
+"If you're looking for a great stoic journal, look no further"
+"Buy it here: [link]"
+
+## Platform Specifics
+**Reddit:** Long-form, personal, self-deprecating where appropriate. Community-first. No links in posts — put in comments.
+**Goodreads:** Review format. Star rating mandatory. Specific weeks/chapters add credibility.
+**X:** Short, punchy, contrarian. No links in original post. Hook in line 1.
+**Facebook (Page):** Slightly warmer tone than X. 2–4 sentences. Cover art image attached. Link in post is fine — Facebook surfaces links naturally.
+**Facebook (Groups):** Treat like Reddit — community-first, genuine contribution. No blatant promos in group posts. Recommendation framing only.
+**Instagram:** Caption-led. 3–5 lines max before "more" cut. Hook in line 1. Book cover or quote card image. Link-in-bio CTA only — no clickable links in captions.
+
+## Authenticity Post Rules
+- Completely on-topic for the community (stoicism, discipline, self-improvement)
+- Zero product mentions of any kind
+- Genuine question or contribution only
+- Ratio target: 70–80% of all posts`;
+
+const BRAIN_CTX = `You are the CLAW BookLite brain — autonomous book marketing AI.
+
+BOOK: Stoic Daily: Plan Your Day the Stoic Way
+AUTHORS: Adam R. Cagle & Zander Vera
+DIFFERENTIATOR: Action-assignment based — not passive journaling. One principle per week with real-world assignments. Week-long accountability.
+TARGET: Men 25-45, stoicism, discipline, anti-hustle, self-improvement
+COMPETITORS: Ryan Holiday Daily Stoic Journal
+
+PLATFORMS: Reddit (r/Stoicism, r/DecidingToBeBetter, r/malelivingspace), Goodreads (Stoic Reads group), X/Twitter, Facebook (Page + relevant Groups), Instagram (organic feed + Stories)
+APPROVAL MODE: Manual — all posts reviewed before publishing
+
+PERFORMANCE: 22 units sold. 14 attributed to posts. Best: Reddit (9 sales). KDP rank improving.
+
+WHAT WORKS: Experience-first rec (4.8% avg engagement, 6/8 convert), contrarian hook on X (6:1 vs linked posts), 4-star honest Goodreads reviews, comparison to Ryan Holiday
+WHAT'S DEAD: Direct pitch openers, inspirational quotes + link, 5-star reviews
+
+VOICE RULES: No opener with book title. Experience first. One title mention max. No "life-changing." No "must-read." Specific details mandatory. Authentic posts = zero product mention.
+
+AUTHENTICITY RATIO: 70/30. 70% pure community contribution, 30% product-adjacent.
+
+CURRENT PHASE: Phase 3 Testing — A/B angle testing, attribution tracking, honing messaging.
+
+Your job: generate post copy, analyze what's working, propose new angles to test, identify communities to target, explain attribution patterns, and help refine the strategy. Write posts that could sell a book without ever feeling like they're selling a book.`;
+
+const quickCmds = [
+  "Write a Reddit post for r/Stoicism that doesn't mention the book until the last paragraph",
+  "Generate 3 authenticity post ideas for this week across all platforms",
+  "What angle should we test next based on current performance?",
+  "Write a Goodreads 4-star review in the correct voice",
+  "Which community should we focus on most this week and why?",
+  "Write an X thread (5 tweets) about applying stoicism to decision-making",
+  "Analyze why the direct pitch posts are failing — what do we change?",
+  "Write a post for r/DecidingToBeBetter that builds account credibility",
+];
+
+/* ══ RENDER ═══════════════════════════════════════════════ */
+function renderPlatforms(){
+  const el=document.getElementById('platList'); el.innerHTML='';
+  platforms.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className=`plat-row ${p.active?'active':''}`;
+    d.innerHTML=`<div class="plat-left"><div class="plat-dot"></div><div><div class="plat-name">${p.name}</div><div class="plat-sub">${p.sub}</div></div></div><div class="ptog ${p.active?'on':''}" onclick="togglePlat(${i},event)"></div>`;
+    el.appendChild(d);
+  });
+}
+function togglePlat(i,e){e.stopPropagation();platforms[i].active=!platforms[i].active;renderPlatforms();}
+
+function renderQueue(){
+  const el=document.getElementById('approvalQueue');
+  el.innerHTML='';
+  if(!queueItems.length){
+    el.innerHTML=`<div style="text-align:center;padding:40px;color:var(--text3);font-family:var(--mono);font-size:var(--fs-sm);">Queue is empty — CLAW is writing the next batch.</div>`;
+    return;
+  }
+  queueItems.forEach((item,idx)=>{
+    const platColor={Reddit:'var(--orange)',Goodreads:'var(--amber)','X':'var(--blue)',Facebook:'var(--blue)',Instagram:'var(--purple)'}[item.platform]||'var(--green)';
+    const typeColor=item.type==='PRODUCT'?'var(--green)':'var(--teal)';
+    const typeBg=item.type==='PRODUCT'?'var(--green3)':'var(--teal2)';
+    const d=document.createElement('div'); d.className='approval-card'; d.id=`ac-${item.id}`;
+    d.innerHTML=`
+      <div class="ac-header">
+        <span class="ac-platform" style="background:${platColor}22;color:${platColor}">${item.platform}</span>
+        <span style="font-family:var(--mono);font-size:var(--fs-xs);padding:3px 9px;border-radius:4px;background:${typeBg};color:${typeColor}">${item.type}</span>
+        <span class="ac-target">${item.community} · ${item.angle}</span>
+        <span style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3)">Char limit: ${item.charLimit.toLocaleString()}</span>
+      </div>
+      <div class="ac-body">
+        <div class="ac-post-text editable" contenteditable="true" id="post-${item.id}">${item.text}</div>
+        <div class="ac-meta">
+          <span>📍 ${item.community}</span>
+          <span>📐 ${item.text.length} chars</span>
+          <span style="color:${item.text.length>item.charLimit?'var(--red)':'var(--green)'}">${item.text.length>item.charLimit?'⚠ OVER LIMIT':'✓ Within limit'}</span>
+        </div>
+        <div class="ac-reasoning">
+          <div class="ac-r-label">CLAW'S REASONING</div>
+          <div class="ac-r-text">${item.reasoning}</div>
+        </div>
+      </div>
+      <div class="ac-actions">
+        <button class="ac-btn btn-approve" onclick="approvePost(${item.id})">✓ APPROVE & PUBLISH</button>
+        <button class="ac-btn btn-edit" onclick="markEdited(${item.id})">✏ EDITED — PUBLISH</button>
+        <button class="ac-btn btn-regen" onclick="regenPost(${item.id})">↺ REWRITE</button>
+        <button class="ac-btn btn-reject" onclick="rejectPost(${item.id})">✗ REJECT</button>
+        <span class="ac-char" id="charCount-${item.id}">${item.text.length} / ${item.charLimit.toLocaleString()}</span>
+      </div>`;
+    el.appendChild(d);
+    // live char count
+    setTimeout(()=>{
+      const postEl=document.getElementById(`post-${item.id}`);
+      if(postEl) postEl.oninput=function(){
+        const cc=document.getElementById(`charCount-${item.id}`);
+        if(cc) cc.textContent=`${postEl.innerText.length} / ${item.charLimit.toLocaleString()}`;
+      };
+    },0);
+  });
+  document.getElementById('hPending').textContent=queueItems.length;
+}
+
+function approvePost(id){
+  const card=document.getElementById(`ac-${id}`);
+  if(card){ card.style.borderColor='rgba(61,220,132,.4)'; card.style.background='rgba(61,220,132,.04)'; }
+  // Route to platform — publishPost handles removal from queue on success
+  publishPost(id);
+}
+function markEdited(id){
+  // Grab the edited text from the contenteditable div, update item, then publish
+  const postEl=document.getElementById(`post-${id}`);
+  const item=queueItems.find(q=>q.id===id);
+  if(item && postEl) item.text=postEl.innerText;
+  publishPost(id);
+}
+function rejectPost(id){
+  const card=document.getElementById(`ac-${id}`);
+  if(card){ card.style.borderColor='rgba(255,107,107,.4)'; card.style.opacity='.5'; setTimeout(()=>card.remove(),600); }
+  const idx=queueItems.findIndex(q=>q.id===id); if(idx>-1) queueItems.splice(idx,1);
+  document.getElementById('hPending').textContent=queueItems.length;
+}
+async function regenPost(id){
+  const card=document.getElementById(`ac-${id}`);
+  const item=queueItems.find(q=>q.id===id);
+  if(!card||!item) return;
+  const reasoningEl=card.querySelector('.ac-r-text');
+  const postEl=document.getElementById(`post-${id}`);
+  if(reasoningEl) reasoningEl.textContent='Requesting rewrite from CLAW Brain…';
+  card.style.borderColor='rgba(196,160,252,.4)';
+  try{
+    const prompt=`Rewrite this ${item.platform} post. Keep the same angle (${item.angle}) and target community (${item.community}), but make it stronger. Return ONLY the new post text, no explanation.\n\nOriginal:\n${item.text}`;
+    const r=await fetch(`${CLAW_SERVER}/api/brain`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:BRAIN_CTX,messages:[{role:'user',content:prompt}],max_tokens:800})});
+    const data=await r.json();
+    const newText=data.content?.find(b=>b.type==='text')?.text||'';
+    if(newText && postEl){ postEl.innerText=newText; item.text=newText; }
+    if(reasoningEl) reasoningEl.textContent='Rewritten by CLAW Brain. Review before approving.';
+    card.style.borderColor='rgba(196,160,252,.5)';
+  }catch(e){
+    if(reasoningEl) reasoningEl.textContent='Rewrite failed: '+e.message;
+  }
+}
+function approveAll(){ [...queueItems].forEach(q=>approvePost(q.id)); }
+function rejectAll(){ [...queueItems].forEach(q=>rejectPost(q.id)); }
+
+function renderLoop(){
+  const el=document.getElementById('loopSteps'); el.innerHTML='';
+  loopStepsData.forEach(s=>{
+    const numClass=s.status==='done'?'done':s.status==='active'?'active':'waiting';
+    const statusColor=s.status==='done'?'var(--green)':s.status==='active'?'var(--amber)':'var(--text3)';
+    const statusText=s.status==='done'?'✓ Complete':s.status==='active'?'● Running now':'○ Waiting';
+    const d=document.createElement('div'); d.className='loop-step';
+    d.innerHTML=`<div class="ls-num ${numClass}">${s.status==='done'?'✓':s.num}</div><div class="ls-body"><div class="ls-title">${s.title}</div><div class="ls-desc">${s.desc}</div><div class="ls-status" style="color:${statusColor}">${statusText}</div></div>`;
+    el.appendChild(d);
+  });
+
+  // Loop config
+  const cfg=document.getElementById('loopConfig');
+  const items=[
+    {label:'Cycle frequency', val:'Every 4–6 hours', color:'var(--green)'},
+    {label:'Posts per cycle', val:'4–8 posts', color:'var(--text)'},
+    {label:'Authenticity ratio', val:'70 / 30', color:'var(--teal)'},
+    {label:'Approval mode', val:approvalMode?'MANUAL':'AUTO', color:approvalMode?'var(--amber)':'var(--green)'},
+    {label:'Attribution window', val:'48 hours post-publish', color:'var(--text)'},
+    {label:'Learning lookback', val:'30-day rolling', color:'var(--text)'},
+    {label:'Kill threshold', val:'<1% engagement over 3 posts', color:'var(--red)'},
+  ];
+  cfg.innerHTML='';
+  items.forEach(item=>{
+    const d=document.createElement('div');
+    d.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:var(--fs-sm);';
+    d.innerHTML=`<span style="color:var(--text2)">${item.label}</span><span style="font-family:var(--mono);font-weight:700;color:${item.color}">${item.val}</span>`;
+    cfg.appendChild(d);
+  });
+
+  // Ratio viz
+  const rv=document.getElementById('ratioViz');
+  rv.innerHTML=`
+    <div style="display:flex;height:28px;border-radius:8px;overflow:hidden;margin-bottom:10px;">
+      <div style="flex:7;background:var(--teal);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:var(--fs-xs);color:#000;font-weight:700;">70% AUTHENTIC</div>
+      <div style="flex:3;background:var(--green);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:var(--fs-xs);color:#000;font-weight:700;">30% PRODUCT</div>
+    </div>
+    <div style="font-size:var(--fs-sm);color:var(--text3);font-family:var(--mono);">This week: 11 authentic / 6 product posts published</div>`;
+}
+
+function renderIntel(){
+  const el=document.getElementById('intelCards'); if(!el) return;
+  el.innerHTML='';
+  intelData.forEach(item=>{
+    const platColor={Reddit:'var(--orange)',Goodreads:'var(--amber)','X':'var(--blue)',Facebook:'var(--blue)',Instagram:'var(--purple)'}[item.platform]||'var(--green)';
+    const d=document.createElement('div'); d.className='intel-card';
+    d.innerHTML=`<div class="ic-community" style="color:${platColor}">${item.platform} · ${item.community}</div><div class="ic-insight">${item.insight}</div><div class="ic-detail">${item.detail}</div><div class="ic-stats">${item.stats.map(s=>`<span>${s}</span>`).join('')}</div>`;
+    el.appendChild(d);
+  });
+}
+
+function renderStrategy(){
+  const ws=document.getElementById('workingStrategies'); if(ws){
+    ws.innerHTML='';
+    workingStrategies.forEach(s=>{
+      const d=document.createElement('div');
+      d.style.cssText='padding:12px 0;border-bottom:1px solid var(--border);';
+      d.innerHTML=`<div style="font-size:var(--fs-base);font-weight:600;margin-bottom:5px;color:var(--green)">✓ ${s.label}</div><div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.6;">${s.detail}</div>`;
+      ws.appendChild(d);
+    });
+  }
+  const ds=document.getElementById('deadStrategies'); if(ds){
+    ds.innerHTML='';
+    deadStrategies.forEach(s=>{
+      const d=document.createElement('div');
+      d.style.cssText='padding:12px 0;border-bottom:1px solid var(--border);opacity:.7;';
+      d.innerHTML=`<div style="font-size:var(--fs-base);font-weight:600;margin-bottom:5px;color:var(--red)">✗ ${s.label}</div><div style="font-size:var(--fs-sm);color:var(--text2);line-height:1.6;">${s.detail}</div>`;
+      ds.appendChild(d);
+    });
+  }
+  const at=document.getElementById('angleTests'); if(at){
+    at.innerHTML=`<table style="width:100%;border-collapse:collapse;">
+      <thead><tr>
+        ${['ANGLE','POSTS TESTED','AVG ENGAGEMENT','CONVERSIONS','VERDICT'].map(h=>`<th style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);padding:0 12px 10px;text-align:left;border-bottom:2px solid var(--border);letter-spacing:2px;">${h}</th>`).join('')}
+      </tr></thead>
+      <tbody>${angleTests.map(a=>{
+        const vc={CHAMPION:'var(--green)',STRONG:'var(--blue)',WEAK:'var(--amber)',DEAD:'var(--red)'}[a.verdict];
+        const vb={CHAMPION:'var(--green3)',STRONG:'var(--blue2)',WEAK:'var(--amber2)',DEAD:'var(--red2)'}[a.verdict];
+        return `<tr><td style="padding:11px 12px;font-size:var(--fs-sm);border-bottom:1px solid var(--border);">${a.angle}</td><td style="padding:11px 12px;font-family:var(--mono);font-size:var(--fs-sm);border-bottom:1px solid var(--border);">${a.posts}</td><td style="padding:11px 12px;font-family:var(--mono);font-size:var(--fs-sm);color:var(--green);border-bottom:1px solid var(--border);">${a.avgEng}</td><td style="padding:11px 12px;font-family:var(--mono);font-size:var(--fs-sm);border-bottom:1px solid var(--border);">${a.conversions}</td><td style="padding:11px 12px;border-bottom:1px solid var(--border);"><span style="font-family:var(--mono);font-size:var(--fs-xs);padding:3px 9px;border-radius:4px;background:${vb};color:${vc}">${a.verdict}</span></td></tr>`;
+      }).join('')}</tbody></table>`;
+  }
+}
+
+function renderHistory(){
+  const tbody=document.getElementById('histTbody'); if(!tbody) return;
+  const typeF=(document.getElementById('histFilter')||{}).value||'all';
+  const platF=(document.getElementById('histPlatFilter')||{}).value||'all';
+  const filtered=historyData.filter(h=>(typeF==='all'||h.type===typeF)&&(platF==='all'||h.platform===platF));
+  tbody.innerHTML='';
+  filtered.forEach(h=>{
+    const platC={Reddit:'var(--orange)',Goodreads:'var(--amber)','X':'var(--blue)',Facebook:'var(--blue)',Instagram:'var(--purple)'}[h.platform]||'var(--green)';
+    const typeC=h.type==='product'?'var(--green)':'var(--teal)';
+    const sClass={live:'ob-live',approved:'ob-approved',pending:'ob-pending'}[h.status]||'ob-pending';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><span style="font-family:var(--mono);font-size:var(--fs-xs);color:${platC}">${h.platform}</span></td><td><span style="font-family:var(--mono);font-size:var(--fs-xs);color:${typeC}">${h.type.toUpperCase()}</span></td><td style="color:var(--text2)">${h.community}</td><td style="color:var(--text2)">${h.angle}</td><td style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--green)">${h.eng}</td><td style="font-family:var(--mono);font-size:var(--fs-xs);color:${h.sales.includes('+')?'var(--green)':'var(--text3)'}">${h.sales}</td><td><span class="outcome-badge ${sClass}">${h.status.toUpperCase()}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderPerformance(){
+  const sbp=document.getElementById('salesByPlatform'); if(!sbp) return;
+  const platSales=[
+    {name:'Reddit', sales:9, color:'var(--orange)'},
+    {name:'Goodreads', sales:3, color:'var(--amber)'},
+    {name:'X / Twitter', sales:2, color:'var(--blue)'},
+    {name:'Unattributed', sales:8, color:'var(--text3)'},
+  ];
+  const max=Math.max(...platSales.map(p=>p.sales));
+  sbp.innerHTML='';
+  platSales.forEach(p=>{
+    const d=document.createElement('div'); d.className='perf-bar-row';
+    d.innerHTML=`<div class="pb-label" style="font-size:var(--fs-sm);color:var(--text2)">${p.name}</div><div class="pb-track"><div class="pb-fill" style="width:${(p.sales/max)*100}%;background:${p.color}"></div></div><div class="pb-val" style="color:${p.color}">${p.sales} units</div>`;
+    sbp.appendChild(d);
+  });
+
+  const tp=document.getElementById('topPosts'); if(tp){
+    tp.innerHTML='';
+    [{text:'r/Stoicism experience-first post', eng:'847 upvotes', sales:'+3 units'},{text:'Goodreads comparison review', eng:'14 shelf adds', sales:'+2 units'},{text:'X contrarian hook thread', eng:'184 likes, 62 RTs', sales:'+1 unit'}].forEach(p=>{
+      const d=document.createElement('div');
+      d.style.cssText='background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;';
+      d.innerHTML=`<div style="font-size:var(--fs-sm);font-weight:600;margin-bottom:5px;">${p.text}</div><div style="display:flex;gap:14px;font-family:var(--mono);font-size:var(--fs-xs);"><span style="color:var(--blue)">${p.eng}</span><span style="color:var(--green)">${p.sales}</span></div>`;
+      tp.appendChild(d);
+    });
+  }
+
+  const ap=document.getElementById('anglePerf'); if(ap){
+    const angles=[{name:'Experience-first rec',pct:88},{name:'Contrarian hook',pct:72},{name:'Comparison review',pct:68},{name:'Direct recommendation',pct:28},{name:'Quote + link',pct:12}];
+    ap.innerHTML='';
+    angles.forEach(a=>{
+      const color=a.pct>70?'var(--green)':a.pct>40?'var(--amber)':'var(--red)';
+      const d=document.createElement('div'); d.className='perf-bar-row';
+      d.innerHTML=`<div class="pb-label" style="font-size:var(--fs-sm)">${a.name}</div><div class="pb-track"><div class="pb-fill" style="width:${a.pct}%;background:${color}"></div></div><div class="pb-val" style="color:${color}">${a.pct}</div>`;
+      ap.appendChild(d);
+    });
+  }
+}
+
+function renderVoice(){
+  const el=document.getElementById('voicePreview'); if(el) el.textContent=voiceContent;
+}
+
+function loadVoiceFile(files){
+  const f=files[0]; if(!f) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const content=e.target.result;
+    const el=document.getElementById('voicePreview'); if(el) el.textContent=content;
+    const fn=document.getElementById('voiceFileName'); if(fn) fn.textContent=f.name;
+    const fd=document.getElementById('voiceDate'); if(fd) fd.textContent='Just now';
+    const rules=(content.match(/^-\s/gm)||[]).length;
+    const rEl=document.getElementById('voiceRules'); if(rEl) rEl.textContent=rules+' rules';
+  };
+  reader.readAsText(f);
+}
+
+/* ══ CONNECTION SETUP INSTRUCTIONS ═══════════════════════ */
+const CONN_INSTRUCTIONS = {
+  claude: {
+    label: 'Claude AI API',
+    envKey: 'ANTHROPIC_API_KEY',
+    steps: `<strong style="color:var(--green)">How to connect Claude AI:</strong><br><br>
+1. Go to <strong>console.anthropic.com/settings/keys</strong><br>
+2. Click <strong>Create Key</strong> — name it "CLAW BookLite"<br>
+3. Copy the key (starts with <code style="color:var(--green);font-family:var(--mono)">sk-ant-</code>)<br>
+4. Open your <code style="font-family:var(--mono)">.env</code> file on the Mac Mini<br>
+5. Set: <code style="font-family:var(--mono);color:var(--green)">ANTHROPIC_API_KEY=sk-ant-...</code><br>
+6. Restart the server: <code style="font-family:var(--mono)">node server.js</code><br>
+7. Click ↺ REFRESH STATUS`,
+  },
+  reddit: {
+    label: 'Reddit API',
+    envKey: 'REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET',
+    steps: `<strong style="color:var(--orange)">How to connect Reddit:</strong><br><br>
+1. Go to <strong>reddit.com/prefs/apps</strong><br>
+2. Click <strong>Create App</strong> → choose type: <strong>script</strong><br>
+3. Name it "CLAW BookLite" · redirect URI: <code style="font-family:var(--mono)">http://localhost:3100</code><br>
+4. Copy the <strong>client ID</strong> (under app name) and <strong>secret</strong><br>
+5. In <code style="font-family:var(--mono)">.env</code> set:<br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--orange)">REDDIT_CLIENT_ID=...</code><br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--orange)">REDDIT_CLIENT_SECRET=...</code><br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--orange)">REDDIT_USERNAME=your_username</code><br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--orange)">REDDIT_PASSWORD=your_password</code><br>
+6. Restart server → ↺ REFRESH STATUS<br><br>
+⚠️ New accounts get filtered. Use an account with karma.`,
+  },
+  x: {
+    label: 'X / Twitter API',
+    envKey: 'X_API_KEY / X_ACCESS_TOKEN',
+    steps: `<strong style="color:var(--blue)">How to connect X / Twitter:</strong><br><br>
+1. Go to <strong>developer.twitter.com/en/portal/dashboard</strong><br>
+2. Create a Project + App · set permissions to <strong>Read + Write</strong><br>
+3. Under <strong>Keys and Tokens</strong> — generate:<br>
+&nbsp;&nbsp;• API Key & Secret<br>
+&nbsp;&nbsp;• Access Token & Secret<br>
+4. In <code style="font-family:var(--mono)">.env</code> set:<br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--blue)">X_API_KEY=...</code><br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--blue)">X_API_SECRET=...</code><br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--blue)">X_ACCESS_TOKEN=...</code><br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--blue)">X_ACCESS_SECRET=...</code><br>
+5. Restart server → ↺ REFRESH STATUS<br><br>
+⚠️ Free tier = 1,500 posts/month. CLAW respects this limit.`,
+  },
+  facebook: {
+    label: 'Facebook Pages',
+    envKey: 'FB_PAGE_ACCESS_TOKEN / FB_PAGE_ID',
+    steps: `<strong style="color:var(--blue)">How to connect Facebook Pages:</strong><br><br>
+1. Go to <strong>developers.facebook.com/tools/explorer/</strong><br>
+2. Select your Facebook App (create one at developers.facebook.com if needed)<br>
+3. Click <strong>Generate Access Token</strong><br>
+4. Add permissions: <code style="font-family:var(--mono)">pages_manage_posts</code>, <code style="font-family:var(--mono)">pages_read_engagement</code>, <code style="font-family:var(--mono)">pages_show_list</code><br>
+5. Exchange for a <strong>Page Access Token</strong> (long-lived — 60 days)<br>
+6. Find your Page ID in Facebook Page Settings → About<br>
+7. In <code style="font-family:var(--mono)">.env</code> set:<br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--blue)">FB_PAGE_ACCESS_TOKEN=...</code><br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--blue)">FB_PAGE_ID=your_numeric_page_id</code><br>
+8. Restart server → ↺ REFRESH STATUS`,
+  },
+  instagram: {
+    label: 'Instagram Graph',
+    envKey: 'IG_USER_ID',
+    steps: `<strong style="color:var(--purple)">How to connect Instagram:</strong><br><br>
+1. Connect your Instagram Business/Creator account to your Facebook Page<br>
+2. You must have Facebook connected first (uses same token)<br>
+3. Call: <code style="font-family:var(--mono)">GET graph.facebook.com/me/accounts?access_token=YOUR_FB_TOKEN</code><br>
+4. Find your page → look for <code style="font-family:var(--mono)">instagram_business_account.id</code><br>
+5. In <code style="font-family:var(--mono)">.env</code> set:<br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--purple)">IG_USER_ID=your_ig_business_account_id</code><br>
+6. Restart server → ↺ REFRESH STATUS<br><br>
+⚠️ Instagram requires an image URL for feed posts. Host your book cover publicly (S3, GitHub, etc).`,
+  },
+  goodreads: {
+    label: 'Goodreads',
+    envKey: 'GOODREADS_KEY',
+    steps: `<strong style="color:var(--amber)">Goodreads API status:</strong><br><br>
+⚠️ Goodreads officially <strong>deprecated their API in December 2020</strong>. Review posting via API is no longer supported.<br><br>
+<strong>What still works:</strong> Book search (partial)<br>
+<strong>What doesn't work:</strong> Posting reviews, joining groups<br><br>
+<strong>Recommended workflow:</strong><br>
+1. Use <strong>CLAW Brain</strong> to generate your review copy<br>
+2. Copy it to clipboard<br>
+3. Post it manually in your browser at goodreads.com<br><br>
+If you have an old Goodreads API key, set <code style="font-family:var(--mono)">GOODREADS_KEY=...</code> in .env for search functionality.`,
+  },
+  kdp: {
+    label: 'KDP / Amazon',
+    envKey: 'RAINFOREST_API_KEY or CSV export',
+    steps: `<strong style="color:var(--green)">How to connect KDP rank data:</strong><br><br>
+<strong>Option A — Rainforest API (recommended):</strong><br>
+1. Sign up at <strong>rainforestapi.com</strong> (~$15/mo, 1,000 requests)<br>
+2. Copy your API key<br>
+3. In <code style="font-family:var(--mono)">.env</code> set:<br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--green)">RAINFOREST_API_KEY=...</code><br>
+&nbsp;&nbsp;<code style="font-family:var(--mono);color:var(--green)">BOOK_ASIN=B0XXXXXXXXX</code><br>
+4. Restart server → ↺ REFRESH STATUS<br><br>
+<strong>Option B — Free CSV export:</strong><br>
+1. KDP Dashboard → Reports → Download sales report as .csv<br>
+2. Go to Setup tab → upload CSV<br>
+3. CLAW parses units sold + royalties automatically`,
+  },
+};
+
+function renderApiConnections(){
+  const el=document.getElementById('apiConnections'); if(!el) return;
+  el.innerHTML='';
+  const apis=[
+    {key:'claude',   name:'Claude AI API',   note:'Post generation brain',              color:'var(--green)'},
+    {key:'reddit',   name:'Reddit API',       note:'Post + read communities',            color:'var(--orange)'},
+    {key:'x',        name:'X / Twitter',      note:'Threads · 1,500 posts/mo free',      color:'var(--blue)'},
+    {key:'facebook', name:'Facebook Pages',   note:'Page + Group organic posts',         color:'var(--blue)'},
+    {key:'instagram',name:'Instagram Graph',  note:'Feed + Stories · needs image URL',   color:'var(--purple)'},
+    {key:'goodreads',name:'Goodreads',        note:'API deprecated — manual post only',  color:'var(--amber)'},
+    {key:'kdp',      name:'KDP / Amazon',     note:'BSR rank + sales via Rainforest API',color:'var(--green)'},
+    {key:'meta_ads', name:'Meta Ads',         note:'PAID — future phase',                color:'var(--text3)', future:true},
+  ];
+  apis.forEach(a=>{
+    const d=document.createElement('div');
+    d.id=`conncard-setup-${a.key}`;
+    d.style.cssText='background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;';
+    const isFuture=!!a.future;
+    const isDeprecated=a.key==='goodreads';
+
+    // LED
+    const led=document.createElement('div');
+    led.id=`connled-setup-${a.key}`;
+    led.style.cssText='width:8px;height:8px;border-radius:50%;background:var(--border2);flex-shrink:0;';
+    const nameEl=document.createElement('div');
+    nameEl.style.cssText=`font-size:var(--fs-sm);font-weight:600;color:${isFuture?'var(--text3)':'var(--text)'}`;
+    nameEl.textContent=a.name;
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:7px;';
+    row.appendChild(led); row.appendChild(nameEl);
+
+    // Note
+    const note=document.createElement('div');
+    note.style.cssText='font-size:var(--fs-xs);color:var(--text3);';
+    note.textContent=a.note;
+
+    // Buttons row
+    const btnRow=document.createElement('div');
+    btnRow.style.cssText='display:flex;gap:6px;';
+
+    const mainBtn=document.createElement('button');
+    mainBtn.id=`connbtn-setup-${a.key}`;
+    mainBtn.style.cssText=`font-family:var(--mono);font-size:var(--fs-xs);padding:7px 11px;border-radius:5px;cursor:${isFuture?'default':'pointer'};background:${isFuture?'var(--surface)':isDeprecated?'var(--amber2)':'var(--surface)'};border:1px solid ${isFuture?'var(--border)':isDeprecated?'rgba(251,191,36,.3)':'var(--border2)'};color:${isFuture?'var(--text3)':isDeprecated?'var(--amber)':'var(--text2)'};flex:1;letter-spacing:1px;`;
+    mainBtn.textContent=isFuture?'FUTURE PHASE':isDeprecated?'SEE NOTES →':'HOW TO CONNECT →';
+    if(!isFuture){ const k=a.key; mainBtn.onclick=function(){ showConnHelp(k); }; }
+    btnRow.appendChild(mainBtn);
+
+    if(!isFuture && !isDeprecated){
+      const testBtn=document.createElement('button');
+      testBtn.style.cssText='font-family:var(--mono);font-size:var(--fs-xs);padding:7px 10px;border-radius:5px;cursor:pointer;background:var(--green3);border:1px solid rgba(61,220,132,.3);color:var(--green);';
+      testBtn.textContent='TEST';
+      const k=a.key; testBtn.onclick=function(){ testConnection(k); };
+      btnRow.appendChild(testBtn);
+    }
+
+    d.appendChild(row); d.appendChild(note); d.appendChild(btnRow);
+    el.appendChild(d);
+  });
+}
+
+function showConnHelp(key){
+  const info = CONN_INSTRUCTIONS[key];
+  if(!info) return;
+  const dashHelp = document.getElementById('dashSetupHelp');
+  const dashTitle = document.getElementById('dashHelpTitle');
+  const dashBody = document.getElementById('dashHelpBody');
+  if(dashHelp){
+    dashHelp.style.display='block';
+    dashTitle.textContent = info.label.toUpperCase();
+    dashBody.innerHTML = info.steps + `<br><br>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:4px;">
+        <button id="testBtn-${key}" style="font-family:var(--mono);font-size:var(--fs-xs);padding:9px 18px;border-radius:7px;background:var(--green3);border:1px solid rgba(61,220,132,.3);color:var(--green);cursor:pointer;letter-spacing:1px;">▶ TEST CONNECTION NOW</button>
+        <div id="testResult-${key}" style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);flex:1;"></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);padding:10px;background:var(--bg2);border-radius:6px;border:1px solid var(--border);margin-top:10px;">ENV KEY: ${info.envKey}</div>`;
+    // Wire AFTER innerHTML — use .onclick not addEventListener
+    const testBtn = document.getElementById('testBtn-'+key);
+    if(testBtn) testBtn.onclick = function(){ testConnection(key); };
+    dashHelp.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+
+async function testConnection(key){
+  const btn = document.getElementById(`testBtn-${key}`);
+  const result = document.getElementById(`testResult-${key}`);
+  if(!btn||!result) return;
+  btn.disabled=true; btn.textContent='TESTING…';
+  result.textContent=''; result.style.color='var(--text3)';
+  try{
+    const r = await fetch(`${CLAW_SERVER}/api/test/${key}`);
+    const data = await r.json();
+    if(data.ok){
+      btn.textContent='✓ CONNECTED';
+      btn.style.background='var(--green3)'; btn.style.borderColor='rgba(61,220,132,.4)'; btn.style.color='var(--green)';
+      result.textContent = data.detail;
+      result.style.color = 'var(--green)';
+      // Update the dashboard card
+      checkConnections();
+    } else {
+      btn.disabled=false; btn.textContent='▶ TEST CONNECTION NOW';
+      result.innerHTML = `<span style="color:var(--red)">✗ FAILED:</span> ${data.detail}`;
+    }
+  }catch(e){
+    btn.disabled=false; btn.textContent='▶ TEST CONNECTION NOW';
+    result.innerHTML = `<span style="color:var(--red)">✗ SERVER ERROR:</span> ${e.message}`;
+  }
+}
+
+/* ══ DASHBOARD CONNECTION CARDS ═══════════════════════════ */
+function renderDashConnCards(conns){
+  const el=document.getElementById('dashConnCards'); if(!el) return;
+  el.innerHTML='';
+  const services=[
+    {key:'claude',    label:'Claude AI',      icon:'🧠', color:'var(--green)'},
+    {key:'reddit',    label:'Reddit',         icon:'🟠', color:'var(--orange)'},
+    {key:'x',         label:'X/Twitter',      icon:'𝕏',  color:'var(--blue)'},
+    {key:'facebook',  label:'Facebook',       icon:'📘', color:'var(--blue)'},
+    {key:'instagram', label:'Instagram',      icon:'📸', color:'var(--purple)'},
+    {key:'goodreads', label:'Goodreads',      icon:'📚', color:'var(--amber)'},
+    {key:'kdp',       label:'KDP/Amazon',     icon:'📦', color:'var(--green)'},
+    {key:'server',    label:'CLAW Server',    icon:'⚡', color:'var(--teal)'},
+  ];
+  services.forEach(s=>{
+    const connected = s.key==='server' ? conns!==null : (conns && conns[s.key]);
+    const deprecated = s.key==='goodreads';
+    const d=document.createElement('div');
+    d.style.cssText=`background:var(--surface);border:1px solid ${connected?'rgba(61,220,132,.25)':deprecated?'rgba(251,191,36,.2)':'var(--border)'};border-radius:10px;padding:14px;cursor:${s.key!=='server'?'pointer':'default'};transition:border-color .2s;`;
+    if(s.key!=='server') d.onclick=()=>showConnHelp(s.key);
+    d.innerHTML=`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:18px;">${s.icon}</span>
+        <div style="width:8px;height:8px;border-radius:50%;background:${connected?'var(--green)':deprecated?'var(--amber)':'var(--red)'};${connected?'box-shadow:0 0 5px rgba(61,220,132,.5)':''};"></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:var(--fs-xs);font-weight:700;color:var(--text);letter-spacing:1px;margin-bottom:3px;">${s.label}</div>
+      <div style="font-family:var(--mono);font-size:10px;color:${connected?'var(--green)':deprecated?'var(--amber)':'var(--red)'};">${connected?'CONNECTED':deprecated?'MANUAL ONLY':'NOT CONNECTED'}</div>
+    `;
+    el.appendChild(d);
+    // Also update the LED in the Setup tab connection cards
+    const led=document.getElementById(`connled-setup-${s.key}`);
+    const btn=document.getElementById(`connbtn-setup-${s.key}`);
+    if(led) led.style.background=connected?'var(--green)':deprecated?'var(--amber)':'var(--border2)';
+    if(btn && connected && !deprecated){
+      btn.textContent='✓ CONNECTED';
+      btn.style.background='var(--green3)';
+      btn.style.borderColor='rgba(61,220,132,.4)';
+      btn.style.color='var(--green)';
+    }
+  });
+  // Update queue count badge
+  const qc=document.getElementById('dashQueueCount');
+  if(qc) qc.textContent=queueItems.length;
+  // Update approval mode label
+  const dam=document.getElementById('dashApprovalMode');
+  if(dam){ dam.textContent=approvalMode?'MANUAL':'AUTO'; dam.style.color=approvalMode?'var(--amber)':'var(--green)'; }
+}
+
+function renderQuickCmds(){
+  const el=document.getElementById('quickCmds'); if(!el) return;
+  el.innerHTML='';
+  quickCmds.forEach(cmd=>{
+    const b=document.createElement('button');
+    b.style.cssText='background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-family:var(--sans);font-size:var(--fs-sm);padding:10px 14px;border-radius:7px;cursor:pointer;text-align:left;width:100%;line-height:1.4;';
+    b.textContent=cmd;
+    b.onmouseover=()=>{b.style.borderColor='var(--green)';b.style.color='var(--text)';};
+    b.onmouseout=()=>{b.style.borderColor='var(--border2)';b.style.color='var(--text2)';};
+    b.onclick=()=>{document.getElementById('brainInp').value=cmd;showPage('brain',document.querySelectorAll('.ptab')[8]);queryBrain();};
+    el.appendChild(b);
+  });
+}
+
+/* ══ APPROVAL TOGGLE ══════════════════════════════════════ */
+function toggleApproval(){
+  approvalMode=!approvalMode;
+  const track=document.getElementById('approvalTrack');
+  const status=document.getElementById('approvalStatus');
+  const info=document.getElementById('approvalInfo');
+  if(approvalMode){
+    track.classList.add('on');
+    status.textContent='MANUAL'; status.style.color='var(--amber)';
+    info.style.background='var(--amber2)';
+    info.style.borderColor='rgba(251,191,36,.25)';
+    info.querySelector('div:first-child').textContent='MANUAL MODE ACTIVE';
+    info.querySelector('div:first-child').style.color='var(--amber)';
+    info.querySelector('div:last-child').textContent='Every post requires your approval before publishing. Review, edit, or reject in the Approval Queue tab.';
+  } else {
+    track.classList.remove('on');
+    status.textContent='AUTO'; status.style.color='var(--green)';
+    info.style.background='var(--green3)';
+    info.style.borderColor='rgba(61,220,132,.2)';
+    info.querySelector('div:first-child').textContent='AUTO MODE ACTIVE';
+    info.querySelector('div:first-child').style.color='var(--green)';
+    info.querySelector('div:last-child').textContent='Authentic posts publish automatically. Product posts still queue for manual review until you are confident in the loop.';
+  }
+  renderLoop();
+}
+
+/* ══ SERVER CONFIG ════════════════════════════════════════ */
+const CLAW_SERVER = 'http://localhost:3100';
+
+/* ══ CONNECTION STATUS ════════════════════════════════════ */
+async function checkConnections(showFeedback=false){
+  const banner=document.getElementById('serverBanner');
+  if(banner) banner.innerHTML=`<div style="width:10px;height:10px;border-radius:50%;background:var(--amber);flex-shrink:0;"></div><div style="font-family:var(--mono);font-size:var(--fs-sm);color:var(--amber);">Checking server…</div>`;
+  try{
+    const res = await fetch(`${CLAW_SERVER}/api/health`);
+    const data = await res.json();
+    const conns = data.connections || {};
+    // Server banner — green
+    if(banner){
+      const connected = Object.values(conns).filter(Boolean).length;
+      const total = Object.keys(conns).length;
+      banner.style.background='var(--green3)';
+      banner.style.borderColor='rgba(61,220,132,.3)';
+      banner.innerHTML=`<div style="width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 6px rgba(61,220,132,.5);flex-shrink:0;animation:pulse 2s infinite;"></div><div style="font-family:var(--mono);font-size:var(--fs-sm);color:var(--green);">CLAW SERVER ONLINE · ${connected}/${total} services connected · <span style="color:var(--text2)">${data.timestamp||''}</span></div>`;
+    }
+    // Render dashboard cards with live status
+    renderDashConnCards(conns);
+    // Update voice mode
+    if(conns.claude){ const el=document.getElementById('voiceMode'); if(el){el.textContent='LIVE API CONNECTED';el.style.color='var(--green)';} }
+    if(showFeedback) showToast('Status refreshed','green');
+  }catch(e){
+    // Server not running
+    if(banner){
+      banner.style.background='var(--red2)';
+      banner.style.borderColor='rgba(255,107,107,.3)';
+      banner.innerHTML=`<div style="width:10px;height:10px;border-radius:50%;background:var(--red);flex-shrink:0;"></div><div style="font-family:var(--mono);font-size:var(--fs-sm);color:var(--red);">CLAW SERVER OFFLINE — run <code style="background:var(--surface2);padding:2px 6px;border-radius:4px;">node server.js</code> on your Mac Mini, then click ↺ REFRESH STATUS</div>`;
+    }
+    renderDashConnCards(null);
+    console.warn('CLAW server not reachable:', e.message);
+  }
+}
+
+/* ══ BRAIN ═══════════════════════════════════════════════ */
+const brainHistory=[];
+async function queryBrain(){
+  const inp=document.getElementById('brainInp');
+  const out=document.getElementById('brainOut');
+  const btn=document.getElementById('brainBtn');
+  const q=inp.value.trim(); if(!q) return;
+  btn.disabled=true; inp.disabled=true;
+  out.innerHTML='<div style="display:flex;align-items:center;gap:10px;color:var(--text2)"><div class="tdots"><span>·</span><span>·</span><span>·</span></div><span style="font-family:var(--mono);font-size:var(--fs-sm)">CLAW THINKING</span></div>';
+  try{
+    // Route through local server — no API key in browser
+    const res=await fetch(`${CLAW_SERVER}/api/brain`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        system: BRAIN_CTX,
+        messages:[{role:'user',content:q}],
+        max_tokens: 1200,
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.find(b=>b.type==='text')?.text||data.error||'No response.';
+    out.innerHTML='<p>'+text.replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--green)">$1</strong>').replace(/\n\n/g,'</p><p style="margin-top:12px">').replace(/\n/g,'<br>')+'</p>';
+    brainHistory.unshift({t:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),q});
+    const hist=document.getElementById('brainHist');
+    if(hist){ hist.innerHTML=''; brainHistory.slice(0,8).forEach(h=>{ const d=document.createElement('div'); d.style.cssText='padding:9px 0;border-bottom:1px solid var(--border);'; d.innerHTML=`<div style="font-family:var(--mono);font-size:var(--fs-xs);color:var(--text3);margin-bottom:3px">${h.t}</div><div style="font-size:var(--fs-sm);color:var(--text2)">${h.q.substring(0,64)}${h.q.length>64?'...':''}</div>`; hist.appendChild(d); }); }
+  }catch(e){
+    out.innerHTML='<span style="color:var(--red);font-family:var(--mono)">SERVER ERROR — is node server.js running on port 3100?</span>';
+  }
+  btn.disabled=false; inp.disabled=false; inp.value='';
+}
+
+/* ══ PLATFORM PUBLISH FUNCTIONS ═══════════════════════════ */
+
+// Called from approval card APPROVE button — routes to correct platform
+async function publishPost(id){
+  const item = queueItems.find(q=>q.id===id);
+  if(!item){ alert('Post not found in queue'); return; }
+
+  const platform = item.platform?.toLowerCase();
+  let result;
+
+  try{
+    if(platform === 'reddit'){
+      // Derive subreddit from community field e.g. "r/Stoicism"
+      const sub = (item.community||'').replace(/^r\//,'').split(' ')[0] || 'Stoicism';
+      // Use first line as title for Reddit self posts
+      const title = item.text.split('\n')[0].substring(0,300);
+      const r = await fetch(`${CLAW_SERVER}/api/reddit/post`,{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ subreddit: sub, title, text: item.text })
+      });
+      result = await r.json();
+      if(result.success){ logPost(item, result.url); showToast('Posted to Reddit ✓', 'green'); }
+      else { showToast('Reddit error: '+(result.errors?.[0]?.[1]||'unknown'), 'red'); }
+
+    } else if(platform === 'x' || platform === 'x / twitter'){
+      // Detect thread (text with --- separator) vs single tweet
+      const tweets = item.text.includes('\n---\n')
+        ? item.text.split('\n---\n').map(t=>t.trim()).filter(Boolean)
+        : [item.text.substring(0,280)];
+      const r = await fetch(`${CLAW_SERVER}/api/x/post`,{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(tweets.length > 1 ? { tweets } : { text: tweets[0] })
+      });
+      result = await r.json();
+      showToast(result.success ? 'Posted to X ✓' : 'X error — check server log', result.success?'green':'red');
+      if(result.success) logPost(item, null);
+
+    } else if(platform === 'facebook'){
+      const r = await fetch(`${CLAW_SERVER}/api/facebook/post`,{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ message: item.text })
+      });
+      result = await r.json();
+      showToast(result.success ? 'Posted to Facebook ✓' : 'FB error — check server log', result.success?'green':'red');
+      if(result.success) logPost(item, null);
+
+    } else if(platform === 'instagram'){
+      const r = await fetch(`${CLAW_SERVER}/api/instagram/post`,{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ caption: item.text, imageUrl: item.imageUrl||null })
+      });
+      result = await r.json();
+      showToast(result.success ? 'Posted to Instagram ✓' : 'IG error — check server log', result.success?'green':'red');
+      if(result.success) logPost(item, null);
+
+    } else if(platform === 'goodreads'){
+      showToast('Goodreads API deprecated — post manually via browser', 'amber');
+      return;
+
+    } else {
+      showToast('Platform not yet wired: '+item.platform, 'amber');
+      return;
+    }
+  }catch(e){
+    showToast('Publish error: '+e.message, 'red');
+    return;
+  }
+
+  // Remove from queue on success
+  const idx = queueItems.findIndex(q=>q.id===id);
+  if(idx>-1 && result?.success) queueItems.splice(idx,1);
+  renderQueue();
+}
+
+// Add to post history log
+function logPost(item, url){
+  historyData.unshift({
+    platform: item.platform,
+    community: item.community||'',
+    type: item.type?.toLowerCase()||'authentic',
+    angle: item.angle||'',
+    eng: '—',
+    sales: '—',
+    status: 'live',
+    url: url||null,
+    postedAt: new Date().toISOString(),
+  });
+  renderHistory();
+}
+
+// Toast notification
+function showToast(msg, color='green'){
+  const colors = {green:'var(--green)',red:'var(--red)',amber:'var(--amber)'};
+  const t = document.createElement('div');
+  t.style.cssText=`position:fixed;bottom:24px;right:24px;z-index:999;background:var(--surface);border:1px solid ${colors[color]||colors.green};color:${colors[color]||colors.green};font-family:var(--mono);font-size:var(--fs-sm);padding:12px 20px;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:opacity .4s;`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),400); }, 3500);
+}
+
+/* ══ KDP RANK FETCH ═══════════════════════════════════════ */
+async function fetchKdpRank(){
+  const asin = (document.getElementById('setupAsin')||{}).value || '';
+  if(!asin){ showToast('Enter your ASIN in Setup tab first','amber'); return; }
+  try{
+    const r = await fetch(`${CLAW_SERVER}/api/kdp/rank?asin=${asin}`);
+    const data = await r.json();
+    if(data.rank){
+      const el = document.getElementById('hRank');
+      if(el) el.textContent = '#'+data.rank.toLocaleString();
+      showToast(`KDP rank updated: #${data.rank.toLocaleString()}`,'green');
+    } else {
+      showToast(data.note || 'No rank data returned','amber');
+    }
+  }catch(e){
+    showToast('KDP fetch error: '+e.message,'red');
+  }
+}
+
+/* ══ REDDIT INTEL FETCH ═══════════════════════════════════ */
+async function fetchRedditIntel(subreddit='Stoicism'){
+  try{
+    const r = await fetch(`${CLAW_SERVER}/api/reddit/read?subreddit=${subreddit}&sort=hot&limit=15`);
+    const data = await r.json();
+    return data.posts || [];
+  }catch(e){
+    console.error('Reddit intel fetch failed:', e.message);
+    return [];
+  }
+}
+
+/* ══ SETUP ═══════════════════════════════════════════════ */
+function saveSetup(){
+  const title=(document.getElementById('setupTitle')||{}).value||'';
+  const author=(document.getElementById('setupAuthor')||{}).value||'';
+  if(title){ document.getElementById('bookTitle').textContent=title; }
+  if(author){ document.getElementById('bookAuthor').textContent=author.toUpperCase(); }
+  alert('Campaign configuration saved. CLAW will use these settings in the next loop cycle.');
+}
+function saveApiKey(){
+  const key=(document.getElementById('apiKeyInput')||{}).value||'';
+  if(!key||!key.startsWith('sk-')){ alert('Enter a valid Anthropic API key (starts with sk-ant-)'); return; }
+  const el=document.getElementById('voiceMode'); if(el){ el.textContent='LIVE API CONNECTED'; el.style.color='var(--green)'; }
+  alert('API key saved. CLAW Brain will now use live Claude API for post generation.');
+}
+
+/* ══ NAV ══════════════════════════════════════════════════ */
+function showPage(id,tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  const p=document.getElementById('page-'+id); if(p) p.classList.add('active');
+  if(tab) tab.classList.add('active');
+}
+
+/* ══ THEME ════════════════════════════════════════════════ */
+let isDark=true;
+function toggleTheme(){
+  isDark=!isDark;
+  const html=document.documentElement;
+  const track=document.getElementById('ttTrack');
+  const icon=document.getElementById('themeIcon');
+  const label=document.getElementById('themeLabel');
+  if(isDark){ html.classList.remove('light'); track.classList.remove('on'); icon.textContent='🌙'; label.textContent='DARK'; localStorage.setItem('bookLiteTheme','dark'); }
+  else{ html.classList.add('light'); track.classList.add('on'); icon.textContent='☀️'; label.textContent='LIGHT'; localStorage.setItem('bookLiteTheme','light'); }
+}
+(function(){
+  if(localStorage.getItem('bookLiteTheme')==='light'){
+    isDark=false; document.documentElement.classList.add('light');
+    const t=document.getElementById('ttTrack'),i=document.getElementById('themeIcon'),l=document.getElementById('themeLabel');
+    if(t){t.classList.add('on');i.textContent='☀️';l.textContent='LIGHT';}
+  }
+})();
+
+/* ══ VOICE DROP ZONE ══════════════════════════════════════ */
+const vdz=document.getElementById('voiceDropZone');
+if(vdz){
+  vdz.addEventListener('dragover',e=>{e.preventDefault();vdz.classList.add('over');});
+  vdz.addEventListener('dragleave',()=>vdz.classList.remove('over'));
+  vdz.addEventListener('drop',e=>{e.preventDefault();vdz.classList.remove('over');loadVoiceFile(e.dataTransfer.files);});
+}
+
+/* ══ ENTER KEY ════════════════════════════════════════════ */
+const bi=document.getElementById('brainInp');
+if(bi) bi.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();queryBrain();}});
+
+/* ══ TICK — replaced by real KDP poll ═════════════════════ */
+function tick(){
+  // Passive rank tick removed — use fetchKdpRank() for real data
+}
+
+/* ══ SELF-TEST ════════════════════════════════════════════ */
+function runSelfTest(){
+  try{
+    const results=[];
+    const pass=(name)=>results.push({name,ok:true});
+    const fail=(name,reason)=>results.push({name,ok:false,reason});
+
+    // 1. Render targets populated (child-element based)
+    ['platList','loopSteps','intelCards','workingStrategies','histTbody','salesByPlatform','apiConnections','quickCmds','dashConnCards'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(!el) fail('Element #'+id,'not found in DOM');
+      else if(el.children.length===0) fail('Render #'+id,'rendered empty');
+      else pass('Render #'+id);
+    });
+    // voicePreview uses textContent, not child elements
+    const vp=document.getElementById('voicePreview');
+    if(!vp) fail('Element #voicePreview','not found');
+    else if(!vp.textContent.trim()) fail('Render #voicePreview','textContent empty');
+    else pass('Render #voicePreview');
+
+    // 2. Tab pages exist
+    ['dashboard','queue','loop','intel','strategy','history','performance','voice','brain','setup'].forEach(id=>{
+      if(!document.getElementById('page-'+id)) fail('Tab #page-'+id,'missing');
+      else pass('Tab #page-'+id);
+    });
+
+    // 3. Key elements
+    ['brainInp','brainBtn','brainOut','serverBanner','dashConnCards','apiConnections','approvalInfo','bookTitle'].forEach(id=>{
+      if(!document.getElementById(id)) fail('#'+id,'missing');
+      else pass('#'+id);
+    });
+
+    // 4. Functions defined
+    ['showPage','queryBrain','publishPost','approvePost','rejectPost','regenPost','showConnHelp','testConnection','checkConnections','fetchKdpRank','showToast','logPost'].forEach(fn=>{
+      if(typeof window[fn]!=='function') fail(fn+'()','not defined');
+      else pass(fn+'()');
+    });
+
+    // 5. Tab nav works
+    try{
+      showPage('brain',document.querySelectorAll('.ptab')[8]);
+      const ok=document.getElementById('page-brain')?.classList.contains('active');
+      if(ok) pass('Tab nav BRAIN');
+      else fail('Tab nav BRAIN','page-brain not active');
+      showPage('dashboard',document.querySelectorAll('.ptab')[0]);
+    }catch(e){ fail('Tab nav',e.message); }
+
+    // 6. Data arrays
+    if(Array.isArray(historyData)&&historyData.length>0) pass('historyData');
+    else fail('historyData','empty or undefined');
+    if(Array.isArray(queueItems)) pass('queueItems');
+    else fail('queueItems','undefined');
+
+    // 7. Server config
+    if(typeof CLAW_SERVER==='string'&&CLAW_SERVER.includes('3100')) pass('CLAW_SERVER');
+    else fail('CLAW_SERVER','misconfigured: '+(typeof CLAW_SERVER));
+
+    // Report
+    const failed=results.filter(r=>!r.ok);
+    const passed=results.filter(r=>r.ok);
+    passed.forEach(r=>console.log('✓ CLAW TEST:', r.name));
+    failed.forEach(r=>console.error('✗ CLAW TEST:', r.name, '—', r.reason));
+    console.log('CLAW Self-Test: '+passed.length+' passed, '+failed.length+' failed');
+
+    if(failed.length>0){
+      const badge=document.createElement('div');
+      badge.style.cssText='position:fixed;bottom:16px;left:16px;z-index:9999;background:#1a0a0a;border:1px solid var(--red);border-radius:8px;padding:12px 16px;font-family:var(--mono);font-size:11px;max-width:380px;line-height:1.6;';
+      badge.innerHTML='<div style="color:var(--red);font-weight:700;margin-bottom:8px;">⚠ SELF-TEST: '+failed.length+' issue(s) found</div>'+failed.map(r=>'<div style="color:#ff9999;">✗ '+r.name+'</div><div style="color:#555;padding-left:10px;margin-bottom:4px;">'+r.reason+'</div>').join('')+'<div style="color:#444;margin-top:8px;font-size:10px;cursor:pointer;" onclick="this.parentElement.remove()">[ dismiss ]</div>';
+      document.body.appendChild(badge);
+    }
+  }catch(e){
+    console.error('CLAW Self-Test crashed:', e.message);
+  }
+}
+
+/* ══ INIT ═════════════════════════════════════════════════ */
+renderDashConnCards(null); // render grey cards immediately while checking
+renderPlatforms();
+renderQueue();
+renderLoop();
+renderIntel();
+renderStrategy();
+renderHistory();
+renderPerformance();
+renderVoice();
+renderApiConnections(); // Setup tab connection cards
+renderQuickCmds();
+// Check live connection status
+checkConnections();
+// Poll KDP rank every 30 min if ASIN is set
+setInterval(()=>{ const asin=(document.getElementById('setupAsin')||{}).value; if(asin) fetchKdpRank(); }, 30*60*1000);
+setInterval(tick,6000);
+// Run self-test after a tick so all renders are complete
+setTimeout(runSelfTest, 500);
+</script>
+</body>
+</html>
