@@ -1,6 +1,6 @@
 # Booklite
 
-**An autonomous book marketing dashboard. One book, one author, six channels, one AI brain.**
+**A book-marketing dashboard with selectable autonomy and human approval gates. One book, one author, six channels, one AI brain.**
 
 Booklite is a working, single-book version of an internal multi-persona marketing system built at [Agentic689](https://www.linkedin.com/in/adamcagle/). It runs locally as a Node.js server with a browser dashboard, wires up six social and retail APIs, and uses Claude as the strategic brain that writes copy, plans posts, and reads what is and is not working.
 
@@ -17,7 +17,7 @@ This repository is the **Lite** release. It is deliberately scoped to a single b
 > * **Creative asset generation** via additional APIs (image, audio, video) so the dashboard can spin up new cover variants, quote cards, short-form video scripts, and ad creative without leaving the app.
 > * **Approval queues, role permissions, attribution analytics, and inventory of every post live across every channel.**
 >
-> Booklite is the concept stripped to its skeleton so the idea travels. If you want the full system for a publisher, imprint, or author services agency, [reach out](mailto:adam@agency689.com).
+> Booklite is the concept stripped to its skeleton so the idea travels.
 
 ---
 
@@ -37,8 +37,8 @@ All keys live in `.env` on the machine running the server. The browser only talk
 ## Quickstart
 
 ```bash
-git clone https://github.com/YOUR_USER/booklite.git
-cd booklite
+git clone https://github.com/capo689/BookLite.git
+cd BookLite
 npm install
 cp .env.example .env
 # Fill in the keys you have. Empty keys disable that channel cleanly.
@@ -168,6 +168,4 @@ Set `BOOK_ASIN` either way.
 
 ## Built by
 
-[Agency689](https://agency689.com) and [Agentic689](https://www.linkedin.com/in/adamcagle/) in Bend, Oregon.
-
-If you want the full production system (multi-persona, multi-book, creative asset generation) for a publisher, imprint, or author services agency, [adam@agency689.com](mailto:adam@agency689.com).
+Built by Adam R. Cagle as a public reference implementation of a larger internal marketing system. Bend, Oregon.
