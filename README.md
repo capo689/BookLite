@@ -169,3 +169,5 @@ Set `BOOK_ASIN` either way.
 ## Built by
 
 Built by Adam R. Cagle as a public reference implementation of a larger internal marketing system. Bend, Oregon.
+
+Relevant Anthropic coursework completed: **Claude with the Anthropic API** and **Claude Platform 101**. These are certificates of completion, not an Anthropic endorsement of BookLite. [View the full credential record on LinkedIn](https://www.linkedin.com/in/adamcagle/details/certifications/).
