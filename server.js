@@ -8,14 +8,7 @@
  * Run:  node server.js
  * Port: 3100  (open claw-booklite.html → served at localhost:3100)
  *
- * Env vars (set in .env or export before running):
- *   ANTHROPIC_API_KEY
- *   REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, REDDIT_USERNAME, REDDIT_PASSWORD
- *   X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET
- *   FB_PAGE_ACCESS_TOKEN, FB_PAGE_ID
- *   IG_USER_ID  (Instagram Graph — uses FB_PAGE_ACCESS_TOKEN)
- *   GOODREADS_KEY, GOODREADS_SECRET, GOODREADS_ACCESS_TOKEN, GOODREADS_ACCESS_SECRET
- *   KDP_EMAIL, KDP_PASSWORD  (scrape-based — no official API)
+ * See .env.example for optional provider settings.
  */
 
 require('dotenv').config();
@@ -27,10 +20,26 @@ const url     = require('url');
 const qs      = require('querystring');
 
 const PORT = 3100;
+const {publicationGate} = require('./review/gate');
+const {createInterface} = require('node:readline/promises');
+const authorize = publicationGate(async payload => {
+  if (process.env.BOOKLITE_LIVE_POSTS !== 'true' || !process.stdin.isTTY) return false;
+  const terminal = createInterface({input: process.stdin, output: process.stdout});
+  try {
+    const answer = await terminal.question('Review channel and payload: ' + payload +
+      '\nType PUBLISH to send this exact post, or press Enter to decline: ',
+      {signal: AbortSignal.timeout(60000)});
+    return answer === 'PUBLISH';
+  } catch {
+    return false;
+  } finally {
+    terminal.close();
+  }
+});
 
 // ─── CORS helper ────────────────────────────────────────────
 function cors(res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Origin', 'http://localhost:3100');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }
@@ -382,6 +391,12 @@ const server = http.createServer(async (req, res) => {
   const parsed = url.parse(req.url, true);
   const pathname = parsed.pathname;
 
+  const origins = ['http://localhost:3100', 'http://127.0.0.1:3100'];
+  if (!origins.includes('http://' + req.headers.host) ||
+      (req.headers.origin && !origins.includes(req.headers.origin))) {
+    return json(res, { error: 'Local dashboard only' }, 403);
+  }
+
   // OPTIONS preflight
   if (req.method === 'OPTIONS') {
     cors(res);
@@ -515,6 +530,9 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/reddit/post' && req.method === 'POST') {
     try {
       const b = await body(req);
+      if (!await authorize(pathname, b)) {
+        return json(res, {success: false, error: 'Publishing disabled, duplicate or declined'}, 403);
+      }
       const result = await redditPost(b.subreddit, b.title, b.text);
       // Extract post URL from Reddit's nested response
       const postData = result.body?.json?.data;
@@ -556,6 +574,9 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/x/post' && req.method === 'POST') {
     try {
       const b = await body(req);
+      if (!await authorize(pathname, b)) {
+        return json(res, {success: false, error: 'Publishing disabled, duplicate or declined'}, 403);
+      }
       if (Array.isArray(b.tweets)) {
         const results = await xThread(b.tweets);
         json(res, { success: true, thread: results });
@@ -577,6 +598,9 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/facebook/post' && req.method === 'POST') {
     try {
       const b = await body(req);
+      if (!await authorize(pathname, b)) {
+        return json(res, {success: false, error: 'Publishing disabled, duplicate or declined'}, 403);
+      }
       const result = b.groupId
         ? await fbGroupPost(b.groupId, b.message)
         : await fbPost(b.message, b.link);
@@ -605,6 +629,9 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/instagram/post' && req.method === 'POST') {
     try {
       const b = await body(req);
+      if (!await authorize(pathname, b)) {
+        return json(res, {success: false, error: 'Publishing disabled, duplicate or declined'}, 403);
+      }
       const result = await igPost(b.caption, b.imageUrl);
       json(res, {
         success: !!result.body?.id,
@@ -659,7 +686,7 @@ const server = http.createServer(async (req, res) => {
   json(res, { error: 'Not found', path: pathname }, 404);
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '127.0.0.1', () => {
   console.log(`
 ╔═══════════════════════════════════════════════╗
 ║  CLAW BOOKLITE SERVER                         ║

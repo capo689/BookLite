@@ -1,10 +1,10 @@
 {
   "name": "booklite",
   "version": "1.0.0",
-  "description": "Booklite. Autonomous book marketing server. Single-book, single-author Lite release of the Agentic689 internal system.",
+  "description": "Local campaign dashboard and offline review workflow for a single book",
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "git+https://github.com/capo689/BookLite.git"
   },
   "license": "MIT",
   "author": "Agency689 / Agentic689",
@@ -23,7 +23,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "demo": "node review/demo.js",
+    "test": "node --test review/*.test.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5"
