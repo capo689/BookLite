@@ -22,7 +22,7 @@ npm test
 | Approve | Only the reviewed revision can enter the simulated outbox. |
 | Retry | The same revision returns the same receipt. The console prints `Outbox after retry: 1`. |
 
-The tests cover rejection, stale decisions, concurrent retries and attempts to supply an approval in a request body. Restart the demo to clear the in-memory outbox.
+The tests cover rejection, stale decisions, concurrent retries and attempts to supply an approval in a request body. Restart the demo to clear the in-memory outbox. After installing dependencies, run `node --test review/routes.integration.js` to exercise all four server posting routes with network calls intercepted.
 
 ## Dashboard and providers
 

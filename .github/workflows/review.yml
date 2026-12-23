@@ -13,4 +13,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci && npm test && npm run demo && node --check server.js
+      - run: npm ci && npm test && node --test review/routes.integration.js && npm run demo && node --check server.js
